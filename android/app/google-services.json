@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "436369728912",
+    "project_id": "darshana-bdc7b",
+    "storage_bucket": "darshana-bdc7b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:436369728912:android:42b2e019a8fa2f0cc8bf15",
+        "android_client_info": {
+          "package_name": "com.nachiyar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGfMJCNkxsjranUud1fzpeOwh0e1ffWzE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
