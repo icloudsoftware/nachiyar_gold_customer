@@ -6,6 +6,7 @@ import 'package:easy_url_launcher/easy_url_launcher.dart';
 import 'package:sizer/sizer.dart';
 import 'package:get/get.dart';
 import 'package:customer_gold_app/helper/logger.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
 
 class UpdateService {
   static const String _playStoreUrl =
@@ -75,15 +76,15 @@ class UpdateService {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
+                gradient: NachiyarGradients.navyChrome,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
-                  color: const Color(0xFFF29C38).withValues(alpha: 0.5),
-                  width: 1.5,
+                  color: NachiyarColors.gold,
+                  width: 1.6,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFF29C38).withValues(alpha: 0.2),
+                    color: NachiyarColors.gold.withValues(alpha: 0.25),
                     blurRadius: 24,
                     spreadRadius: 2,
                   ),
@@ -98,14 +99,10 @@ class UpdateService {
                     height: 18.w,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFF29C38), Color(0xFFFFD700)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      gradient: NachiyarGradients.goldButton,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFF29C38).withValues(alpha: 0.45),
+                          color: NachiyarColors.gold.withValues(alpha: 0.45),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -113,7 +110,7 @@ class UpdateService {
                     ),
                     child: const Icon(
                       Icons.system_update_rounded,
-                      color: Colors.black,
+                      color: NachiyarColors.ink,
                       size: 36,
                     ),
                   ),
@@ -123,10 +120,10 @@ class UpdateService {
                   Text(
                     'Update Available!',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 16.sp,
+                    style: GoogleFonts.marcellus(
+                      fontSize: 17.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: NachiyarColors.goldCard,
                     ),
                   ),
                   SizedBox(height: 1.h),
@@ -135,9 +132,9 @@ class UpdateService {
                   Text(
                     'A new and improved version of Nachiyar Gold Finance is available on Google Play Store. Please update the app to continue.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 11.sp,
-                      color: Colors.white70,
+                    style: GoogleFonts.hindMadurai(
+                      fontSize: 12.sp,
+                      color: NachiyarColors.onDarkMuted,
                       height: 1.4,
                     ),
                   ),
@@ -148,14 +145,9 @@ class UpdateService {
                     width: double.infinity,
                     height: 5.5.h,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFC79535),
-                          Color(0xFFF29C38),
-                          Color(0xFFC79535),
-                        ],
-                      ),
+                      gradient: NachiyarGradients.goldButton,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: NachiyarColors.goldDeep),
                     ),
                     child: ElevatedButton(
                       onPressed: () async {
@@ -185,10 +177,10 @@ class UpdateService {
                       ),
                       child: Text(
                         'Update Now',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12.sp,
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                          color: NachiyarColors.ink,
                         ),
                       ),
                     ),
@@ -204,9 +196,9 @@ class UpdateService {
                       },
                       child: Text(
                         'Later',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11.sp,
-                          color: Colors.white54,
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 12.sp,
+                          color: NachiyarColors.onDarkMuted,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

@@ -1,4 +1,6 @@
 import 'package:customer_gold_app/controller/dash_controller.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
+import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,10 +12,6 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Colors
-    final Color primaryGold = const Color(0xFFD4AF37);
-    final Color darkBackground = const Color(0xFF121212);
-
     final goldWeight = useState<double>(0.0);
     final selectedKarat = useState<String>('22K (916)');
     final selectedDuration = useState<int>(1);
@@ -44,121 +42,178 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
 
 
     Widget _buildRateItem(String karat, String rate) {
-      return Column(
-        children: [
-          Text(
-            karat,
-            style: GoogleFonts.poppins(
-              color: Colors.grey[400],
-              fontSize: 12.sp,
+      return Expanded(
+        child: Container(
+          margin: EdgeInsets.symmetric(horizontal: 1.w),
+          padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 1.5.w),
+          decoration: BoxDecoration(
+            color: NachiyarColors.navyDeep.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: NachiyarColors.goldCard.withValues(alpha: 0.45),
             ),
           ),
-          SizedBox(height: 0.5.h),
-          Text(
-            rate,
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 14.sp,
-              fontWeight: FontWeight.bold,
+          child: Column(
+            children: [
+              Text(
+                karat,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.hindMadurai(
+                  color: NachiyarColors.goldCard,
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 0.4.h),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  rate,
+                  style: GoogleFonts.hindMadurai(
+                    color: Colors.white,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget buildGoldRatesCard() {
+      return Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              gradient: NachiyarGradients.royalHero,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: NachiyarColors.gold, width: 1.4),
+              boxShadow: [
+                BoxShadow(
+                  color: NachiyarColors.royalDeep.withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(4.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Today's Gold Rates",
+                    style: GoogleFonts.marcellus(
+                      fontSize: 16.5.sp,
+                      fontWeight: FontWeight.bold,
+                      color: NachiyarColors.goldCard,
+                    ),
+                  ),
+                  SizedBox(height: 1.8.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children:
+                        goldRates.entries
+                            .map(
+                              (entry) => _buildRateItem(
+                                entry.key,
+                                '₹${entry.value.toStringAsFixed(0)}/g',
+                              ),
+                            )
+                            .toList(),
+                  ),
+                  SizedBox(height: 1.4.h),
+                  const AnimatedGoldDivider(height: 1.1),
+                  SizedBox(height: 0.8.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Interest Rate',
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 14.sp,
+                          color: NachiyarColors.onDarkMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        '$interestRate% per annum',
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 14.5.sp,
+                          color: NachiyarColors.goldCard,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(18)),
+              child: FloatingGoldParticles(count: 10, maxOpacity: 0.50),
             ),
           ),
         ],
       );
     }
 
-    Widget buildGoldRatesCard() {
-      return Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F2A44).withOpacity(0.7), Color(0xFF1CB5E0)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+    Widget buildResultRow(String label, String value, {bool isTotal = false}) {
+      if (isTotal) {
+        return Container(
+          margin: EdgeInsets.only(top: 0.8.h),
+          padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 1.3.h),
+          decoration: BoxDecoration(
+            gradient: NachiyarGradients.royalHero,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: NachiyarColors.gold),
           ),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: primaryGold.withOpacity(0.3),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.4),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(4.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Today's Gold Rates",
-                style: GoogleFonts.poppins(
-                  fontSize: 16.sp,
+                label,
+                style: GoogleFonts.marcellus(
+                  color: NachiyarColors.goldCard,
+                  fontSize: 15.5.sp,
                   fontWeight: FontWeight.bold,
-                  color: primaryGold,
                 ),
               ),
-              SizedBox(height: 2.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: goldRates.entries
-                    .map(
-                      (entry) => _buildRateItem(
-                    entry.key,
-                    '₹${entry.value.toStringAsFixed(0)}/g',
-                  ),
-                ).toList(),
-              ),
-              SizedBox(height: 1.h),
-              Divider(color: Colors.grey[700]),
-              SizedBox(height: 1.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Interest Rate',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      color: Colors.grey[400],
-                    ),
-                  ),
-                  Text(
-                    '$interestRate% per annum',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              Text(
+                value,
+                style: GoogleFonts.hindMadurai(
+                  color: Colors.white,
+                  fontSize: 17.5.sp,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
-        ),
-      );
+        );
+      }
 
-    }
-
-    Widget buildResultRow(String label, String value, {bool isTotal = false}) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 1.h),
+        padding: EdgeInsets.symmetric(vertical: 0.9.h),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               label,
-              style: GoogleFonts.poppins(
-                color: isTotal ? primaryGold : Colors.grey[400],
-                fontSize: isTotal ? 16.sp : 14.sp,
-                fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
+              style: GoogleFonts.hindMadurai(
+                color: NachiyarColors.goldInk,
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
               ),
             ),
             Text(
               value,
-              style: GoogleFonts.poppins(
-                color: isTotal ? primaryGold : Colors.white,
-                fontSize: isTotal ? 18.sp : 14.sp,
+              style: GoogleFonts.hindMadurai(
+                color: NachiyarColors.ink,
+                fontSize: 14.5.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -168,35 +223,61 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
     }
 
     Widget buildResultsCard() {
-      return Card(
-        color: Colors.grey[900],
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: primaryGold.withOpacity(0.3)),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(4.w),
-          child: Column(
-            children: [
-              Text(
-                'Loan Calculation Results',
-                style: GoogleFonts.poppins(
-                  color: primaryGold,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
+      return GoldEntrance(
+        child: GoldShimmerSweep(
+          duration: const Duration(milliseconds: 3200),
+          borderRadius: BorderRadius.circular(18),
+          opacity: 0.30,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: NachiyarGradients.goldPanel,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: NachiyarColors.goldDeep, width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: NachiyarColors.goldDeep.withValues(alpha: 0.28),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
+              ],
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(4.w),
+              child: Column(
+                children: [
+                  Text(
+                    'Loan Calculation Results',
+                    style: GoogleFonts.marcellus(
+                      color: NachiyarColors.royalDeep,
+                      fontSize: 16.5.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 1.8.h),
+                  buildResultRow(
+                    'Gold Value',
+                    '₹${(goldWeight.value * goldRates[selectedKarat.value]!).toStringAsFixed(2)}',
+                  ),
+                  buildResultRow(
+                    'Loan Amount (75%)',
+                    '₹${loanAmount.value.toStringAsFixed(2)}',
+                  ),
+                  buildResultRow(
+                    'Interest (${selectedDuration.value} months)',
+                    '₹${interestAmount.value.toStringAsFixed(2)}',
+                  ),
+                  Divider(
+                    color: NachiyarColors.goldDeep.withValues(alpha: 0.45),
+                    height: 2.5.h,
+                  ),
+                  buildResultRow(
+                    'Total Payable',
+                    '₹${totalDues.value.toStringAsFixed(2)}',
+                    isTotal: true,
+                  ),
+                ],
               ),
-              SizedBox(height: 3.h),
-              buildResultRow('Gold Value',
-                  '₹${(goldWeight.value * goldRates[selectedKarat.value]!).toStringAsFixed(2)}'),
-              buildResultRow('Loan Amount (75%)', '₹${loanAmount.value.toStringAsFixed(2)}'),
-              buildResultRow('Interest (${selectedDuration.value} months)',
-                  '₹${interestAmount.value.toStringAsFixed(2)}'),
-              Divider(color: Colors.grey[700], height: 3.h),
-              buildResultRow('Total Payable', '₹${totalDues.value.toStringAsFixed(2)}',
-                  isTotal: true),
-            ],
+            ),
           ),
         ),
       );
@@ -205,20 +286,14 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
     Widget buildCalculatorForm() {
       return Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F2A44).withOpacity(0.7), Color(0xFF1CB5E0)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: primaryGold.withOpacity(0.3),
-          ),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: NachiyarColors.goldBorder, width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.4),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: NachiyarColors.royalDeep.withValues(alpha: 0.08),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -230,29 +305,43 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                 value: selectedKarat.value,
                 decoration: InputDecoration(
                   labelText: 'Gold Purity',
-                  labelStyle: GoogleFonts.poppins(color: primaryGold,fontWeight: FontWeight.bold,fontSize: 18.sp),
+                  labelStyle: GoogleFonts.hindMadurai(
+                    color: NachiyarColors.goldText,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15.sp,
+                  ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Colors.black),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: NachiyarColors.goldBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: primaryGold.withOpacity(0.5)),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: NachiyarColors.goldBorder,
+                      width: 1.2,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: primaryGold, width: 1.5),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: NachiyarColors.royalMid,
+                      width: 1.8,
+                    ),
                   ),
                   filled: true,
-                  fillColor: Colors.grey[800],
+                  fillColor: NachiyarColors.paper,
                 ),
-                dropdownColor: Colors.grey[800],
+                dropdownColor: NachiyarColors.paper,
+                iconEnabledColor: NachiyarColors.royalDeep,
                 items: goldRates.keys.map((String karat) {
                   return DropdownMenuItem<String>(
                     value: karat,
                     child: Text(
                       karat,
-                      style: GoogleFonts.poppins(color: Colors.grey[400]),
+                      style: GoogleFonts.hindMadurai(
+                        color: NachiyarColors.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -262,28 +351,40 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                 },
               ),
 
-              SizedBox(height: 3.h),
+              SizedBox(height: 2.5.h),
 
               TextFormField(
                 keyboardType: TextInputType.number,
-                style: GoogleFonts.poppins(color: Colors.white),
+                style: GoogleFonts.hindMadurai(
+                  color: NachiyarColors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
                 decoration: InputDecoration(
                   labelText: 'Gold Weight (grams)',
-                  labelStyle: GoogleFonts.poppins(color: Colors.grey[400]),
+                  labelStyle: GoogleFonts.hindMadurai(
+                    color: NachiyarColors.goldText,
+                    fontWeight: FontWeight.w600,
+                  ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: primaryGold),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: NachiyarColors.goldBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: primaryGold.withOpacity(0.5)),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: NachiyarColors.goldBorder,
+                      width: 1.2,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: primaryGold, width: 1.5),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: NachiyarColors.royalMid,
+                      width: 1.8,
+                    ),
                   ),
                   filled: true,
-                  fillColor: Colors.grey[800],
+                  fillColor: NachiyarColors.paper,
                 ),
                 onChanged: (value) {
                   goldWeight.value = double.tryParse(value) ?? 0.0;
@@ -294,26 +395,19 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
           ),
         ),
       );
-
     }
 
     Widget buildDurationDropdown() {
       return Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F2A44).withOpacity(0.7), Color(0xFF1CB5E0)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: primaryGold.withOpacity(0.3),
-          ),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: NachiyarColors.goldBorder, width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.4),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: NachiyarColors.royalDeep.withValues(alpha: 0.08),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -324,9 +418,10 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
             children: [
               Text(
                 'Loan Duration',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.hindMadurai(
                   fontSize: 14.sp,
-                  color: Colors.grey[400],
+                  color: NachiyarColors.goldText,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
 
@@ -336,32 +431,37 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                 value: selectedDuration.value,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: primaryGold),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: NachiyarColors.goldBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                      color: primaryGold.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: NachiyarColors.goldBorder,
+                      width: 1.2,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                      color: primaryGold,
-                      width: 1.5,
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: NachiyarColors.royalMid,
+                      width: 1.8,
                     ),
                   ),
                   filled: true,
-                  fillColor: Colors.grey[800],
+                  fillColor: NachiyarColors.paper,
                 ),
-                dropdownColor: Colors.grey[800],
+                dropdownColor: NachiyarColors.paper,
+                iconEnabledColor: NachiyarColors.royalDeep,
                 items: durationOptions.map((int months) {
                   return DropdownMenuItem<int>(
                     value: months,
                     child: Text(
                       '$months months',
-                      style: GoogleFonts.poppins(color: Colors.white),
+                      style: GoogleFonts.hindMadurai(
+                        color: NachiyarColors.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -374,50 +474,63 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
           ),
         ),
       );
-
     }
 
     Widget buildCalculateButton() {
       return SizedBox(
         width: double.infinity,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xFF3338A0).withOpacity(0.2),
-            padding: EdgeInsets.symmetric(vertical: 1.5.h),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          onPressed: () {
+        child: GestureDetector(
+          onTap: () {
             if (goldWeight.value <= 0) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
                     'Please enter valid gold weight',
-                    style: GoogleFonts.poppins(),
+                    style: GoogleFonts.hindMadurai(),
                   ),
-                  backgroundColor: Colors.red,
+                  backgroundColor: NachiyarColors.error,
                 ),
               );
               return;
             }
             // Calculate loan
             loanAmount.value =
-                (goldWeight.value * (goldRates[selectedKarat.value] ?? 0)) * 0.75;
-
+                (goldWeight.value * (goldRates[selectedKarat.value] ?? 0)) *
+                0.75;
 
             double years = selectedDuration.value / 12;
-            interestAmount.value = loanAmount.value * (interestRate / 100) * years;
+            interestAmount.value =
+                loanAmount.value * (interestRate / 100) * years;
 
             totalDues.value = loanAmount.value + interestAmount.value;
             showResults.value = true;
           },
-          child: Text(
-            'CALCULATE LOAN',
-            style: GoogleFonts.poppins(
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: 14.sp,
+          child: GoldShimmerSweep(
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 1.7.h),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: NachiyarGradients.goldButton,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: NachiyarColors.goldDeep, width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: NachiyarColors.gold.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Text(
+                'CALCULATE LOAN',
+                style: GoogleFonts.hindMadurai(
+                  color: NachiyarColors.ink,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15.sp,
+                  letterSpacing: 0.8,
+                ),
+              ),
             ),
           ),
         ),
@@ -425,33 +538,33 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Color(0xFF3338A0),
+      backgroundColor: NachiyarColors.paper,
+      appBar: NachiyarTheme.appBar(
+        title: 'Gold Loan Calculator',
         centerTitle: true,
-        title: Text(
-          'Gold Loan Calculator',
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontSize: 16.sp,
-          ),
-   
-        ),
+        titleFontSize: 16.sp,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(4.w),
-        child: Column(
-          children: [
-            buildGoldRatesCard(),
-            SizedBox(height: 3.h),
-            buildCalculatorForm(),
-            SizedBox(height: 3.h),
-            buildDurationDropdown(),
-            SizedBox(height: 5.h),
-            buildCalculateButton(),
-            SizedBox(height: 3.h),
-            if (showResults.value) buildResultsCard(),
-          ],
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: NachiyarGradients.pageBackground,
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(4.w),
+          child: Column(
+            children: [
+              buildGoldRatesCard(),
+              SizedBox(height: 2.5.h),
+              buildCalculatorForm(),
+              SizedBox(height: 2.5.h),
+              buildDurationDropdown(),
+              SizedBox(height: 3.5.h),
+              buildCalculateButton(),
+              SizedBox(height: 3.h),
+              if (showResults.value) buildResultsCard(),
+            ],
+          ),
         ),
       ),
     );

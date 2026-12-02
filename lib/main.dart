@@ -1,4 +1,5 @@
 import 'package:customer_gold_app/helper/logger.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -16,6 +17,14 @@ void main() async {
   Get.put(FullViewController());
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: NachiyarColors.navyDeep,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: NachiyarColors.navyDeep,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(ProviderScope(child: MyApp()));
@@ -84,6 +93,7 @@ class _MyAppState extends State<MyApp> {
             Get.put(FullViewController());
           }),
           title: 'Nachiyar',
+          theme: NachiyarTheme.themeData,
           debugShowCheckedModeBanner: false,
           builder: BotToastInit(),
           navigatorObservers: [BotToastNavigatorObserver()],

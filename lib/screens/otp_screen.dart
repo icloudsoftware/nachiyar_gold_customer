@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:customer_gold_app/screens/create_password_screen.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -35,177 +36,202 @@ class OtpScreen extends HookWidget {
     }, []);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
+      backgroundColor: NachiyarColors.paper,
+      appBar: NachiyarTheme.appBar(
+        title: 'Verify OTP',
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+          icon: const Icon(Icons.arrow_back, color: NachiyarColors.goldCard),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6.w),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: NachiyarGradients.pageBackground,
+        ),
+        child: SafeArea(
+          child: Center(
             child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Image.asset(
-                    'assets/images/NpLogo.png',
-                    height: 16.h,
-                    width: 16.h,
-                    fit: BoxFit.contain,
+              padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 3.h),
+              child: Container(
+                padding: EdgeInsets.all(5.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: NachiyarColors.goldBorder,
+                    width: 1.3,
                   ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    'Verify OTP',
-                    style: GoogleFonts.poppins(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1E293B),
+                  boxShadow: [
+                    BoxShadow(
+                      color: NachiyarColors.royalDeep.withValues(alpha: 0.10),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
                     ),
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    'Enter the 6-digit OTP sent to\n+91 $phoneNumber',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 13.5.sp,
-                      color: Colors.grey.shade600,
-                      height: 1.4,
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Image.asset(
+                      'assets/images/NpLogo_transparent.png',
+                      height: 13.h,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                  SizedBox(height: 4.h),
-                  PinCodeTextField(
-                    appContext: context,
-                    length: 6,
-                    controller: pinController,
-                    keyboardType: TextInputType.number,
-                    animationType: AnimationType.fade,
-                    animationDuration: const Duration(milliseconds: 250),
-                    errorAnimationController: errorController,
-                    enableActiveFill: true,
-                    textStyle: GoogleFonts.poppins(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1E293B),
-                    ),
-                    pinTheme: PinTheme(
-                      shape: PinCodeFieldShape.box,
-                      borderRadius: BorderRadius.circular(10),
-                      fieldHeight: 6.2.h,
-                      fieldWidth: 11.5.w,
-                      activeFillColor: const Color(0xFFFFF7ED),
-                      inactiveFillColor: const Color(0xFFF8FAFC),
-                      selectedFillColor: Colors.white,
-                      activeColor: const Color(0xFFF29C38),
-                      inactiveColor: Colors.grey.shade300,
-                      selectedColor: const Color(0xFF3338A0),
-                    ),
-                    onChanged: (_) {},
-                  ),
-                  SizedBox(height: 2.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Didn't receive OTP? ",
-                        style: GoogleFonts.poppins(
-                          fontSize: 13.sp,
-                          color: Colors.grey.shade600,
-                        ),
+                    SizedBox(height: 1.5.h),
+                    Text(
+                      'Verify OTP',
+                      style: GoogleFonts.marcellus(
+                        fontSize: 19.sp,
+                        fontWeight: FontWeight.bold,
+                        color: NachiyarColors.royalDeep,
                       ),
-                      GestureDetector(
-                        onTap:
-                            secondsRemaining.value == 0
-                                ? () {
-                                  // TODO: Trigger resend DLT OTP API here
-                                  secondsRemaining.value = 30;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'OTP resent to +91 $phoneNumber',
-                                        style: GoogleFonts.poppins(),
-                                      ),
-                                      backgroundColor: Colors.green.shade600,
-                                    ),
-                                  );
-                                }
-                                : null,
-                        child: Text(
-                          secondsRemaining.value > 0
-                              ? 'Resend in ${secondsRemaining.value}s'
-                              : 'Resend OTP',
-                          style: GoogleFonts.poppins(
+                    ),
+                    SizedBox(height: 1.h),
+                    Text(
+                      'Enter the 6-digit OTP sent to\n+91 $phoneNumber',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.hindMadurai(
+                        fontSize: 13.5.sp,
+                        color: NachiyarColors.inkMuted,
+                        height: 1.4,
+                      ),
+                    ),
+                    SizedBox(height: 3.5.h),
+                    PinCodeTextField(
+                      appContext: context,
+                      length: 6,
+                      controller: pinController,
+                      keyboardType: TextInputType.number,
+                      animationType: AnimationType.fade,
+                      animationDuration: const Duration(milliseconds: 250),
+                      errorAnimationController: errorController,
+                      enableActiveFill: true,
+                      textStyle: GoogleFonts.hindMadurai(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: NachiyarColors.royalDeep,
+                      ),
+                      pinTheme: PinTheme(
+                        shape: PinCodeFieldShape.box,
+                        borderRadius: BorderRadius.circular(10),
+                        fieldHeight: 6.2.h,
+                        fieldWidth: 11.w,
+                        activeFillColor: NachiyarColors.cream,
+                        inactiveFillColor: NachiyarColors.paper,
+                        selectedFillColor: Colors.white,
+                        activeColor: NachiyarColors.gold,
+                        inactiveColor: NachiyarColors.line,
+                        selectedColor: NachiyarColors.royalMid,
+                      ),
+                      onChanged: (_) {},
+                    ),
+                    SizedBox(height: 2.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Didn't receive OTP? ",
+                          style: GoogleFonts.hindMadurai(
                             fontSize: 13.sp,
-                            fontWeight: FontWeight.w600,
-                            color:
-                                secondsRemaining.value > 0
-                                    ? Colors.grey.shade500
-                                    : const Color(0xFF3338A0),
+                            color: NachiyarColors.inkMuted,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4.h),
-                  GestureDetector(
-                    onTap: () {
-                      final otp = pinController.text.trim();
-                      if (otp.length < 6) {
-                        errorController.add(ErrorAnimationType.shake);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Please enter the 6-digit OTP',
-                              style: GoogleFonts.poppins(),
+                        GestureDetector(
+                          onTap:
+                              secondsRemaining.value == 0
+                                  ? () {
+                                    // TODO: Trigger resend DLT OTP API here
+                                    secondsRemaining.value = 30;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'OTP resent to +91 $phoneNumber',
+                                          style: GoogleFonts.hindMadurai(),
+                                        ),
+                                        backgroundColor: NachiyarColors.success,
+                                      ),
+                                    );
+                                  }
+                                  : null,
+                          child: Text(
+                            secondsRemaining.value > 0
+                                ? 'Resend in ${secondsRemaining.value}s'
+                                : 'Resend OTP',
+                            style: GoogleFonts.hindMadurai(
+                              fontSize: 13.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color:
+                                  secondsRemaining.value > 0
+                                      ? NachiyarColors.inkMuted
+                                      : NachiyarColors.magenta,
                             ),
-                            backgroundColor: Colors.red.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 3.5.h),
+                    GestureDetector(
+                      onTap: () {
+                        final otp = pinController.text.trim();
+                        if (otp.length < 6) {
+                          errorController.add(ErrorAnimationType.shake);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Please enter the 6-digit OTP',
+                                style: GoogleFonts.hindMadurai(),
+                              ),
+                              backgroundColor: NachiyarColors.error,
+                            ),
+                          );
+                          return;
+                        }
+
+                        // TODO: Verify DLT OTP with backend here
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (_) => CreatePasswordScreen(
+                                  phoneNumber: phoneNumber,
+                                ),
                           ),
                         );
-                        return;
-                      }
-
-                      // TODO: Verify DLT OTP with backend here
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (_) => CreatePasswordScreen(
-                                phoneNumber: phoneNumber,
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        alignment: Alignment.center,
+                        constraints: BoxConstraints(minHeight: 5.8.h),
+                        decoration: BoxDecoration(
+                          gradient: NachiyarGradients.goldButton,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: NachiyarColors.goldDeep,
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: NachiyarColors.gold.withValues(
+                                alpha: 0.35,
                               ),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      alignment: Alignment.center,
-                      constraints: BoxConstraints(minHeight: 5.5.h),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFFC79535),
-                            Color(0xFFF29C38),
-                            Color(0xFFC79535),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
                           ],
-                          stops: [0.0, 0.5, 1.0],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
                         ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'Verify & Continue',
-                        style: GoogleFonts.poppins(
-                          color: Colors.black,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
+                        child: Text(
+                          'Verify & Continue',
+                          style: GoogleFonts.hindMadurai(
+                            color: NachiyarColors.ink,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

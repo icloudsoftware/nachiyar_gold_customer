@@ -16,6 +16,8 @@ import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 import 'package:customer_gold_app/services/update_service.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
+import 'package:customer_gold_app/widgets/gold_animations.dart';
 import '../controller/full_view_controller.dart';
 import '../controller/login_controller.dart';
 
@@ -34,7 +36,7 @@ class Dashboard extends HookConsumerWidget {
     final currentIndex = useState(0);
 
     final List<Widget> screens = [
-      HomeScreen(),
+      HomeScreen(onNavigateTab: (index) => currentIndex.value = index),
       CustomerListScreen(),
       // Search(),
       GoldLoanCalculatorScreen(),
@@ -50,41 +52,69 @@ class Dashboard extends HookConsumerWidget {
     }, []);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: NachiyarColors.paper,
       body: screens[currentIndex.value],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex.value,
-        onTap: (index) => currentIndex.value = index,
-        backgroundColor: const Color(0xFF3338A0),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: const Color(0xFF9E9E9E),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Home',
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          gradient: NachiyarGradients.navyChrome,
+          border: Border(
+            top: BorderSide(color: NachiyarColors.gold, width: 2.5),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            label: 'Loans',
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x330B1739),
+              blurRadius: 12,
+              offset: Offset(0, -3),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: currentIndex.value,
+          onTap: (index) => currentIndex.value = index,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          selectedItemColor: NachiyarColors.goldBright,
+          unselectedItemColor: NachiyarColors.onDarkMuted,
+          selectedLabelStyle: GoogleFonts.hindMadurai(
+            fontWeight: FontWeight.w700,
           ),
-          // BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calculate_outlined),
-            label: 'Calculator',
+          unselectedLabelStyle: GoogleFonts.hindMadurai(
+            fontWeight: FontWeight.w500,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.badge_outlined),
-            label: 'BranchList',
-          ),
-        ],
+          type: BottomNavigationBarType.fixed,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.account_balance_wallet_outlined),
+              activeIcon: Icon(Icons.account_balance_wallet_rounded),
+              label: 'Loans',
+            ),
+            // BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.calculate_outlined),
+              activeIcon: Icon(Icons.calculate_rounded),
+              label: 'Calculator',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.badge_outlined),
+              activeIcon: Icon(Icons.badge_rounded),
+              label: 'BranchList',
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class HomeScreen extends HookConsumerWidget {
-  const HomeScreen({super.key});
+  final ValueChanged<int>? onNavigateTab;
+
+  const HomeScreen({super.key, this.onNavigateTab});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,8 +127,13 @@ class HomeScreen extends HookConsumerWidget {
     const secondaryGold = Color(0xFFF9D423);
 
     if (dashModel == null || customerDetails.isEmpty) {
-      return Center(
-        child: Lottie.asset('animations/goldcoin.json', height: 20.h),
+      return Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: NachiyarGradients.pageBackground,
+        ),
+        child: const Center(child: NachiyarGoldLoader()),
       );
     }
 
@@ -170,39 +205,399 @@ class HomeScreen extends HookConsumerWidget {
     }, [customerDetail, user, profile]);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(4.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildWelcomeHeader(primaryGold, resolvedName),
-              SizedBox(height: 1.5.h),
-              _buildQuickStatsRow(
-                context,
-                primaryGold,
-                secondaryGold,
-                int.tryParse(customerDetail?.totalloanamount ?? '0') ?? 0,
-                int.tryParse(customerDetail?.activeGoldLoans ?? '0') ?? 0,
-                customer.goldRate,
+      backgroundColor: NachiyarColors.paper,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: NachiyarGradients.pageBackground,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildWelcomeHeader(context, primaryGold, resolvedName),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(4.w, 1.6.h, 4.w, 1.4.h),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GoldEntrance(
+                      delay: const Duration(milliseconds: 60),
+                      child: _buildQuickStatsRow(
+                        context,
+                        primaryGold,
+                        secondaryGold,
+                        int.tryParse(customerDetail?.totalloanamount ?? '0') ??
+                            0,
+                        int.tryParse(customerDetail?.activeGoldLoans ?? '0') ??
+                            0,
+                        customer.goldRate,
+                      ),
+                    ),
+                    SizedBox(height: 1.4.h),
+                    Flexible(
+                      child: GoldEntrance(
+                        delay: const Duration(milliseconds: 140),
+                        child: Center(
+                          child: GestureDetector(
+                            onTap: () async {
+                              await EasyLauncher.sendToWhatsApp(
+                                phone: '+919095909311',
+                                message:
+                                    'Hello, I am interested in your services.',
+                              );
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: NachiyarColors.royalDeep.withValues(
+                                      alpha: 0.18,
+                                    ),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              foregroundDecoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
+                                  color: NachiyarColors.gold,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: AspectRatio(
+                                  aspectRatio: 1024 / 682,
+                                  child: Image.asset(
+                                    'assets/images/nachiyar_banner.png',
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 1.4.h),
+                    GoldEntrance(
+                      delay: const Duration(milliseconds: 210),
+                      child: _buildQuickActionsRow(context),
+                    ),
+                    SizedBox(height: 1.2.h),
+                    GoldEntrance(
+                      delay: const Duration(milliseconds: 270),
+                      child: _buildSupportStrip(),
+                    ),
+                  ],
+                ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-              SizedBox(height: 2.h),
-              GestureDetector(
-                onTap: () async {
-                  await EasyLauncher.sendToWhatsApp(
-                    phone: '+919095909311',
-                    message: 'Hello, I am interested in your services.',
-                  );
-                },
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Image.asset(
-                    'assets/images/nachiyar_banner.png',
-                    height: 30.h,
-                    width: 170.w,
+  Widget _buildQuickActionsRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildQuickActionTile(
+            title: 'Loans',
+            subtitle: 'View All',
+            icon: Icons.account_balance_wallet_rounded,
+            gradient: NachiyarGradients.royalHero,
+            borderColor: NachiyarColors.gold,
+            shadowColor: NachiyarColors.royalDeep,
+            iconBg: NachiyarColors.gold.withValues(alpha: 0.22),
+            iconBorder: NachiyarColors.goldCard.withValues(alpha: 0.55),
+            iconColor: NachiyarColors.goldCard,
+            titleColor: Colors.white,
+            subtitleColor: NachiyarColors.goldCard,
+            orbColor: NachiyarColors.goldBright.withValues(alpha: 0.14),
+            onTap: () {
+              if (onNavigateTab != null) {
+                onNavigateTab!(1);
+              } else {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => CustomerListScreen()),
+                );
+              }
+            },
+          ),
+        ),
+        SizedBox(width: 2.6.w),
+        Expanded(
+          child: _buildQuickActionTile(
+            title: 'Calculator',
+            subtitle: 'Estimate',
+            icon: Icons.calculate_rounded,
+            gradient: NachiyarGradients.goldPanel,
+            borderColor: NachiyarColors.goldDeep,
+            shadowColor: NachiyarColors.goldDeep,
+            iconBg: NachiyarColors.navyDeep.withValues(alpha: 0.88),
+            iconBorder: NachiyarColors.goldCream.withValues(alpha: 0.7),
+            iconColor: NachiyarColors.goldBright,
+            titleColor: NachiyarColors.ink,
+            subtitleColor: NachiyarColors.goldInk,
+            orbColor: Colors.white.withValues(alpha: 0.25),
+            onTap: () {
+              if (onNavigateTab != null) {
+                onNavigateTab!(2);
+              } else {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const GoldLoanCalculatorScreen(),
                   ),
+                );
+              }
+            },
+          ),
+        ),
+        SizedBox(width: 2.6.w),
+        Expanded(
+          child: _buildQuickActionTile(
+            title: 'Branches',
+            subtitle: 'Near You',
+            icon: Icons.location_on_rounded,
+            gradient: NachiyarGradients.magentaAccent,
+            borderColor: NachiyarColors.gold,
+            shadowColor: NachiyarColors.magenta,
+            iconBg: Colors.white.withValues(alpha: 0.18),
+            iconBorder: NachiyarColors.goldCard.withValues(alpha: 0.55),
+            iconColor: NachiyarColors.goldCard,
+            titleColor: Colors.white,
+            subtitleColor: NachiyarColors.magentaSoft,
+            orbColor: NachiyarColors.goldBright.withValues(alpha: 0.16),
+            onTap: () {
+              if (onNavigateTab != null) {
+                onNavigateTab!(3);
+              } else {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BranchListScreen()),
+                );
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActionTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Gradient gradient,
+    required Color borderColor,
+    required Color shadowColor,
+    required Color iconBg,
+    required Color iconBorder,
+    required Color iconColor,
+    required Color titleColor,
+    required Color subtitleColor,
+    required Color orbColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor, width: 1.25),
+            boxShadow: [
+              BoxShadow(
+                color: shadowColor.withValues(alpha: 0.26),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -16,
+                  right: -16,
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: orbColor,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 1.15.h,
+                    horizontal: 2.2.w,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(
+                        child: Container(
+                          padding: EdgeInsets.all(2.w),
+                          decoration: BoxDecoration(
+                            color: iconBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: iconBorder, width: 1.1),
+                          ),
+                          child: Icon(icon, color: iconColor, size: 16.5.sp),
+                        ),
+                      ),
+                      SizedBox(height: 0.65.h),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w800,
+                          color: titleColor,
+                          height: 1.1,
+                        ),
+                      ),
+                      SizedBox(height: 0.15.h),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 10.5.sp,
+                          fontWeight: FontWeight.w600,
+                          color: subtitleColor,
+                          height: 1.1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSupportStrip() {
+    return GestureDetector(
+      onTap: () async {
+        await EasyLauncher.url(
+          url: 'https://www.nachiyargoldfinancepvtltd.com/',
+        );
+      },
+      child: GoldShimmerSweep(
+        duration: const Duration(milliseconds: 3400),
+        borderRadius: BorderRadius.circular(15),
+        opacity: 0.28,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 1.15.h),
+          decoration: BoxDecoration(
+            gradient: NachiyarGradients.navyChrome,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: NachiyarColors.gold, width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: NachiyarColors.navyDeep.withValues(alpha: 0.22),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(2.w),
+                decoration: BoxDecoration(
+                  color: NachiyarColors.gold.withValues(alpha: 0.20),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: NachiyarColors.goldCard.withValues(alpha: 0.55),
+                  ),
+                ),
+                child: Icon(
+                  Icons.language_rounded,
+                  color: NachiyarColors.goldBright,
+                  size: 17.sp,
+                ),
+              ),
+              SizedBox(width: 2.8.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'For More Information',
+                      style: GoogleFonts.marcellus(
+                        color: NachiyarColors.goldCard,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'www.nachiyargoldfinancepvtltd.com',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 2.w),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 3.w,
+                  vertical: 0.7.h,
+                ),
+                decoration: BoxDecoration(
+                  gradient: NachiyarGradients.goldButton,
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: NachiyarColors.goldDeep),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Visit',
+                      style: GoogleFonts.hindMadurai(
+                        color: NachiyarColors.ink,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(width: 1.w),
+                    Icon(
+                      Icons.open_in_new_rounded,
+                      color: NachiyarColors.ink,
+                      size: 12.5.sp,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -212,155 +607,256 @@ class HomeScreen extends HookConsumerWidget {
     );
   }
 
-  Widget _buildWelcomeHeader(Color goldColor, String name) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildWelcomeHeader(
+    BuildContext context,
+    Color goldColor,
+    String name,
+  ) {
+    final topInset = MediaQuery.of(context).padding.top;
+    return Stack(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Profile Avatar (left)
-            GestureDetector(
-              onTap: () => Get.to(() => ProfileScreen()),
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF3338A0).withOpacity(0.25),
-                    width: 2,
-                  ),
-                ),
-                child: const CircleAvatar(
-                  backgroundImage: AssetImage('assets/images/profile.jpg'),
-                  radius: 20,
-                ),
-              ),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.fromLTRB(4.w, topInset + 1.0.h, 4.w, 1.7.h),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                NachiyarColors.navyDeep,
+                NachiyarColors.navyMid,
+                NachiyarColors.royalDeep,
+                NachiyarColors.royalMid,
+              ],
+              stops: [0.0, 0.35, 0.72, 1.0],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-
-            // Center Logo
-            Expanded(
-              child: Center(
-                child: SizedBox(
-                  height: 8.h,
-                  child: Image.asset(
-                    'assets/images/NpLogo.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(28),
             ),
-
-            // Logout Button (right)
-            GestureDetector(
-              onTap: () {
-                showDialog(
-                  context: Get.context!,
-                  barrierDismissible: false,
-                  builder: (context) {
-                    return AlertDialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      title: Text(
-                        'Confirm Logout',
-                        style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-                      ),
-                      content: Text(
-                        'Are you sure you want to logout?',
-                        style: GoogleFonts.poppins(),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            'Cancel',
-                            style: GoogleFonts.poppins(color: Colors.grey),
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF3338A0),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () async {
-                            final prefs = await SharedPreferences.getInstance();
-                            await prefs.clear();
-                            if (context.mounted) {
-                              Navigator.pop(context);
-                              Navigator.pushAndRemoveUntil(
-                                context,
-                                MaterialPageRoute(builder: (_) => Login()),
-                                (route) => false,
-                              );
-                            }
-                          },
-                          child: Text(
-                            'Logout',
-                            style: GoogleFonts.poppins(color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-              child: Container(
-                padding: EdgeInsets.all(2.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3338A0).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.logout_outlined,
-                  color: const Color.fromARGB(255, 190, 47, 3),
-                  size: 20.sp,
-                ),
-              ),
+            border: const Border(
+              bottom: BorderSide(color: NachiyarColors.gold, width: 2.5),
             ),
-          ],
-        ),
-
-        SizedBox(height: 1.2.h),
-
-        // User Greeting Section with Name
-        GestureDetector(
-          onTap: () => Get.to(() => ProfileScreen()),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 1.w, vertical: 0.5.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'Welcome back, ',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13.sp,
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w400,
+            boxShadow: [
+              BoxShadow(
+                color: NachiyarColors.navyDeep.withValues(alpha: 0.28),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Profile Avatar (left)
+                  GestureDetector(
+                    onTap: () => Get.to(() => ProfileScreen()),
+                    child: Container(
+                      padding: const EdgeInsets.all(2.5),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: NachiyarGradients.goldButton,
+                        boxShadow: [
+                          BoxShadow(
+                            color: NachiyarColors.gold.withValues(alpha: 0.45),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const CircleAvatar(
+                        backgroundImage: AssetImage('assets/images/profile.jpg'),
+                        radius: 21,
                       ),
                     ),
-                    Text('👋', style: TextStyle(fontSize: 12.sp)),
-                  ],
-                ),
-                SizedBox(height: 0.2.h),
-                Text(
-                  name.isNotEmpty ? name : 'No Customer',
-                  style: GoogleFonts.poppins(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF3338A0),
-                    letterSpacing: 0.3,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+
+                  // Center Transparent Logo with subtle breathing gold aura
+                  Expanded(
+                    child: Center(
+                      child: GoldAuraPulse(
+                        padding: EdgeInsets.zero,
+                        glowOpacity: 0.22,
+                        child: SizedBox(
+                          height: 8.8.h,
+                          child: Image.asset(
+                            'assets/images/NpLogo_transparent.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+              // Logout Button (right)
+              GestureDetector(
+                onTap: () {
+                  showDialog(
+                    context: Get.context!,
+                    barrierDismissible: false,
+                    builder: (context) {
+                      return AlertDialog(
+                        backgroundColor: NachiyarColors.paper,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          side: const BorderSide(
+                            color: NachiyarColors.goldBorder,
+                            width: 1.2,
+                          ),
+                        ),
+                        title: Text(
+                          'Confirm Logout',
+                          style: GoogleFonts.marcellus(
+                            fontWeight: FontWeight.bold,
+                            color: NachiyarColors.royalDeep,
+                          ),
+                        ),
+                        content: Text(
+                          'Are you sure you want to logout?',
+                          style: GoogleFonts.hindMadurai(
+                            color: NachiyarColors.inkMuted,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: Text(
+                              'Cancel',
+                              style: GoogleFonts.hindMadurai(
+                                color: NachiyarColors.inkMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: NachiyarColors.magenta,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            onPressed: () async {
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.clear();
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => Login()),
+                                  (route) => false,
+                                );
+                              }
+                            },
+                            child: Text(
+                              'Logout',
+                              style: GoogleFonts.hindMadurai(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.all(2.3.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: NachiyarColors.goldCard.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.logout_outlined,
+                    color: NachiyarColors.goldCard,
+                    size: 19.sp,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 1.1.h),
+          const AnimatedGoldDivider(height: 1.2),
+          SizedBox(height: 1.0.h),
+
+          // Integrated User Greeting Section with Name
+          GestureDetector(
+            onTap: () => Get.to(() => ProfileScreen()),
+            child: Row(
+              children: [
+                Container(
+                  width: 3.5,
+                  height: 4.5.h,
+                  decoration: BoxDecoration(
+                    gradient: NachiyarGradients.goldHeader,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+                SizedBox(width: 3.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'Welcome back, ',
+                            style: GoogleFonts.hindMadurai(
+                              fontSize: 13.sp,
+                              color: NachiyarColors.goldCard,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text('👋', style: TextStyle(fontSize: 12.sp)),
+                        ],
+                      ),
+                      SizedBox(height: 0.15.h),
+                      Text(
+                        name.isNotEmpty ? name : 'No Customer',
+                        style: GoogleFonts.marcellus(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          letterSpacing: 0.4,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.all(1.8.w),
+                  decoration: BoxDecoration(
+                    color: NachiyarColors.gold.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: NachiyarColors.goldCard.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    color: NachiyarColors.goldCard,
+                    size: 16.sp,
+                  ),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    ),
+        const Positioned.fill(
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            child: FloatingGoldParticles(count: 14, maxOpacity: 0.55),
           ),
         ),
       ],
@@ -375,25 +871,28 @@ class HomeScreen extends HookConsumerWidget {
     int currentLon,
     dynamic goldPrice,
   ) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard(
-            'Current Loan',
-            '$currentLon',
-            Icons.payment_outlined,
-            Color(0xFFE8F5E9),
-            () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => CustomerListScreen()),
-              );
-            },
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _buildStatCard(
+              'Current Loan',
+              '$currentLon',
+              Icons.payment_outlined,
+              Color(0xFFE8F5E9),
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => CustomerListScreen()),
+                );
+              },
+            ),
           ),
-        ),
-        SizedBox(width: 2.w),
-        Expanded(child: _buildGoldPriceTracker(primaryGold, goldPrice)),
-      ],
+          SizedBox(width: 2.8.w),
+          Expanded(child: _buildGoldPriceTracker(primaryGold, goldPrice)),
+        ],
+      ),
     );
   }
 
@@ -407,25 +906,21 @@ class HomeScreen extends HookConsumerWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.all(3.w),
+          padding: EdgeInsets.all(3.2.w),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF0B8457), Color(0xFFD4AF37)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: NachiyarGradients.royalHero,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFD4AF37).withOpacity(0.25),
-                blurRadius: 16,
+                color: NachiyarColors.royalDeep.withValues(alpha: 0.28),
+                blurRadius: 14,
                 offset: const Offset(0, 6),
               ),
             ],
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: NachiyarColors.gold, width: 1.3),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -435,15 +930,22 @@ class HomeScreen extends HookConsumerWidget {
                   Container(
                     padding: EdgeInsets.all(2.w),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.2),
+                      color: NachiyarColors.gold.withValues(alpha: 0.22),
                       shape: BoxShape.circle,
+                      border: Border.all(
+                        color: NachiyarColors.goldCard.withValues(alpha: 0.5),
+                      ),
                     ),
-                    child: Icon(icon, color: color, size: 16.sp),
+                    child: Icon(
+                      icon,
+                      color: NachiyarColors.goldCard,
+                      size: 16.sp,
+                    ),
                   ),
                   const Spacer(),
                   Icon(
                     Icons.arrow_forward_ios,
-                    color: const Color(0xFFFFF1B8),
+                    color: NachiyarColors.goldCard,
                     size: 14.sp,
                   ),
                 ],
@@ -451,18 +953,19 @@ class HomeScreen extends HookConsumerWidget {
               SizedBox(height: 1.h),
               Text(
                 value,
-                style: GoogleFonts.poppins(
-                  fontSize: 18.sp,
+                style: GoogleFonts.hindMadurai(
+                  fontSize: 19.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
               ),
-              SizedBox(height: 0.5.h),
+              SizedBox(height: 0.3.h),
               Text(
                 title,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.hindMadurai(
                   fontSize: 14.sp,
-                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  color: NachiyarColors.goldCard,
                 ),
               ),
             ],
@@ -631,57 +1134,66 @@ class HomeScreen extends HookConsumerWidget {
   }
 
   Widget _buildGoldPriceTracker(Color goldColor, dynamic goldRate) {
-    return Container(
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF8C4A0E), Color(0xFFFFC107)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0xFFD4AF37).withOpacity(0.25),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Center(
-        child: Row(
-          children: [
-            Lottie.asset(
-              "animations/goldcoin.json",
-              width: 30.sp,
-              height: 37.sp,
-            ),
-            SizedBox(width: 4.w),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    '916 Gold Rate (only)',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13.sp,
-                      color: const Color(0xFFFFECB3),
-                    ),
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    '₹${goldRate?.gdays ?? 0}/g',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
+    return GoldShimmerSweep(
+      duration: const Duration(milliseconds: 3000),
+      borderRadius: BorderRadius.circular(16),
+      opacity: 0.34,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 3.w),
+        decoration: BoxDecoration(
+          gradient: NachiyarGradients.goldPanel,
+          boxShadow: [
+            BoxShadow(
+              color: NachiyarColors.goldDeep.withValues(alpha: 0.30),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
             ),
           ],
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: NachiyarColors.goldDeep, width: 1.3),
+        ),
+        child: Center(
+          child: Row(
+            children: [
+              Lottie.asset(
+                "animations/goldcoin.json",
+                width: 26.sp,
+                height: 34.sp,
+              ),
+              SizedBox(width: 2.w),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '916 Gold Rate (only)',
+                      style: GoogleFonts.hindMadurai(
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w700,
+                        color: NachiyarColors.goldInk,
+                      ),
+                    ),
+                    SizedBox(height: 0.6.h),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '₹${goldRate?.gdays ?? 0}/g',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: GoogleFonts.hindMadurai(
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w800,
+                          color: NachiyarColors.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

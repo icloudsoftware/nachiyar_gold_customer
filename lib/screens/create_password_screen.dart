@@ -1,4 +1,5 @@
 import 'package:customer_gold_app/screens/login.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,155 +18,181 @@ class CreatePasswordScreen extends HookWidget {
     final hideConfirmPassword = useState<bool>(true);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
+      backgroundColor: NachiyarColors.paper,
+      appBar: NachiyarTheme.appBar(
+        title: 'Create Password',
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+          icon: const Icon(Icons.arrow_back, color: NachiyarColors.goldCard),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6.w),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: NachiyarGradients.pageBackground,
+        ),
+        child: SafeArea(
+          child: Center(
             child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Image.asset(
-                    'assets/images/NpLogo.png',
-                    height: 16.h,
-                    width: 16.h,
-                    fit: BoxFit.contain,
+              padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 3.h),
+              child: Container(
+                padding: EdgeInsets.all(5.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: NachiyarColors.goldBorder,
+                    width: 1.3,
                   ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    'Create Password',
-                    style: GoogleFonts.poppins(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1E293B),
+                  boxShadow: [
+                    BoxShadow(
+                      color: NachiyarColors.royalDeep.withValues(alpha: 0.10),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
                     ),
-                  ),
-                  SizedBox(height: 0.8.h),
-                  Text(
-                    'Set a new login password for\n+91 $phoneNumber',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 13.5.sp,
-                      color: Colors.grey.shade600,
-                      height: 1.4,
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Image.asset(
+                      'assets/images/NpLogo_transparent.png',
+                      height: 13.h,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                  SizedBox(height: 4.h),
-                  _buildPasswordField(
-                    controller: newPasswordController,
-                    hint: 'New Password',
-                    obscureText: hideNewPassword.value,
-                    onToggleVisibility:
-                        () => hideNewPassword.value = !hideNewPassword.value,
-                  ),
-                  SizedBox(height: 2.h),
-                  _buildPasswordField(
-                    controller: confirmPasswordController,
-                    hint: 'Confirm Password',
-                    obscureText: hideConfirmPassword.value,
-                    onToggleVisibility:
-                        () =>
-                            hideConfirmPassword.value =
-                                !hideConfirmPassword.value,
-                  ),
-                  SizedBox(height: 4.h),
-                  GestureDetector(
-                    onTap: () {
-                      final newPass = newPasswordController.text.trim();
-                      final confirmPass = confirmPasswordController.text.trim();
+                    SizedBox(height: 1.5.h),
+                    Text(
+                      'Create Password',
+                      style: GoogleFonts.marcellus(
+                        fontSize: 19.sp,
+                        fontWeight: FontWeight.bold,
+                        color: NachiyarColors.royalDeep,
+                      ),
+                    ),
+                    SizedBox(height: 0.8.h),
+                    Text(
+                      'Set a new login password for\n+91 $phoneNumber',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.hindMadurai(
+                        fontSize: 13.5.sp,
+                        color: NachiyarColors.inkMuted,
+                        height: 1.4,
+                      ),
+                    ),
+                    SizedBox(height: 3.5.h),
+                    _buildPasswordField(
+                      controller: newPasswordController,
+                      hint: 'New Password',
+                      obscureText: hideNewPassword.value,
+                      onToggleVisibility:
+                          () => hideNewPassword.value = !hideNewPassword.value,
+                    ),
+                    SizedBox(height: 2.h),
+                    _buildPasswordField(
+                      controller: confirmPasswordController,
+                      hint: 'Confirm Password',
+                      obscureText: hideConfirmPassword.value,
+                      onToggleVisibility:
+                          () =>
+                              hideConfirmPassword.value =
+                                  !hideConfirmPassword.value,
+                    ),
+                    SizedBox(height: 3.5.h),
+                    GestureDetector(
+                      onTap: () {
+                        final newPass = newPasswordController.text.trim();
+                        final confirmPass =
+                            confirmPasswordController.text.trim();
 
-                      if (newPass.isEmpty || confirmPass.isEmpty) {
+                        if (newPass.isEmpty || confirmPass.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Please fill in both password fields',
+                                style: GoogleFonts.hindMadurai(),
+                              ),
+                              backgroundColor: NachiyarColors.error,
+                            ),
+                          );
+                          return;
+                        }
+
+                        if (newPass.length < 4) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Password must be at least 4 characters',
+                                style: GoogleFonts.hindMadurai(),
+                              ),
+                              backgroundColor: NachiyarColors.error,
+                            ),
+                          );
+                          return;
+                        }
+
+                        if (newPass != confirmPass) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Passwords do not match',
+                                style: GoogleFonts.hindMadurai(),
+                              ),
+                              backgroundColor: NachiyarColors.error,
+                            ),
+                          );
+                          return;
+                        }
+
+                        // TODO: Call create password API with phoneNumber & newPass
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Please fill in both password fields',
-                              style: GoogleFonts.poppins(),
+                              'Password created successfully! Please login.',
+                              style: GoogleFonts.hindMadurai(),
                             ),
-                            backgroundColor: Colors.red.shade600,
+                            backgroundColor: NachiyarColors.success,
                           ),
                         );
-                        return;
-                      }
 
-                      if (newPass.length < 4) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Password must be at least 4 characters',
-                              style: GoogleFonts.poppins(),
-                            ),
-                            backgroundColor: Colors.red.shade600,
-                          ),
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (_) => const Login()),
+                          (route) => false,
                         );
-                        return;
-                      }
-
-                      if (newPass != confirmPass) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Passwords do not match',
-                              style: GoogleFonts.poppins(),
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        alignment: Alignment.center,
+                        constraints: BoxConstraints(minHeight: 5.8.h),
+                        decoration: BoxDecoration(
+                          gradient: NachiyarGradients.goldButton,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: NachiyarColors.goldDeep,
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: NachiyarColors.gold.withValues(
+                                alpha: 0.35,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
                             ),
-                            backgroundColor: Colors.red.shade600,
-                          ),
-                        );
-                        return;
-                      }
-
-                      // TODO: Call create password API with phoneNumber & newPass
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Password created successfully! Please login.',
-                            style: GoogleFonts.poppins(),
-                          ),
-                          backgroundColor: Colors.green.shade600,
-                        ),
-                      );
-
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (_) => const Login()),
-                        (route) => false,
-                      );
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      alignment: Alignment.center,
-                      constraints: BoxConstraints(minHeight: 5.5.h),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFFC79535),
-                            Color(0xFFF29C38),
-                            Color(0xFFC79535),
                           ],
-                          stops: [0.0, 0.5, 1.0],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
                         ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'Save Password',
-                        style: GoogleFonts.poppins(
-                          color: Colors.black,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
+                        child: Text(
+                          'Save Password',
+                          style: GoogleFonts.hindMadurai(
+                            color: NachiyarColors.ink,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -183,33 +210,46 @@ class CreatePasswordScreen extends HookWidget {
     return TextField(
       controller: controller,
       obscureText: obscureText,
-      style: TextStyle(color: Colors.black, fontSize: 15.sp),
+      style: GoogleFonts.hindMadurai(
+        color: NachiyarColors.ink,
+        fontSize: 15.sp,
+        fontWeight: FontWeight.w500,
+      ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 15.sp),
+        hintStyle: GoogleFonts.hindMadurai(
+          color: NachiyarColors.inkMuted,
+          fontSize: 15.sp,
+        ),
         prefixIcon: Icon(
           Icons.lock_outline,
-          color: const Color(0xFFFF9C3D),
+          color: NachiyarColors.goldText,
           size: 18.sp,
         ),
         suffixIcon: IconButton(
           icon: Icon(
             obscureText ? Icons.visibility_off : Icons.visibility,
-            color: Colors.grey.shade600,
+            color: NachiyarColors.inkMuted,
           ),
           onPressed: onToggleVisibility,
         ),
         enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Color(0xFFFF9C3D)),
+          borderSide: const BorderSide(
+            color: NachiyarColors.goldBorder,
+            width: 1.2,
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Color(0xFFFF9C3D), width: 2),
+          borderSide: const BorderSide(
+            color: NachiyarColors.royalMid,
+            width: 1.8,
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
         filled: true,
-        fillColor: Colors.transparent,
-        contentPadding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
+        fillColor: NachiyarColors.paper,
+        contentPadding: EdgeInsets.symmetric(vertical: 1.9.h, horizontal: 3.w),
       ),
     );
   }

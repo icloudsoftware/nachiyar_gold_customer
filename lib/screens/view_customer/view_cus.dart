@@ -1,5 +1,7 @@
 import 'package:customer_gold_app/screens/view_customer/full_view_cus.dart';
 import 'package:customer_gold_app/provider/list_provider.dart';
+import 'package:customer_gold_app/theme/app_theme.dart';
+import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,54 +14,40 @@ class CustomerListScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loanListAsync = ref.watch(viewLoanProvider);
-    final Color darkBackground = Colors.white;
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: darkBackground,
-        appBar: AppBar(
-          backgroundColor: Color(0xFF3338A0),
-          title: Text(
-            'Customer Loans',
-            style: GoogleFonts.poppins(color: Colors.white),
+        backgroundColor: NachiyarColors.paper,
+        appBar: NachiyarTheme.appBar(title: 'Customer Loans'),
+
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: NachiyarGradients.pageBackground,
           ),
-          // bottom: TabBar(
-          //   unselectedLabelColor: Colors.grey,
-          //   labelColor: Colors.white,
-          //   indicatorColor: Colors.white,
-          //   labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-          //   tabs: const [
-          //     Tab(text: 'All'),
-          //     Tab(text: 'Active',),
-          //     Tab(text: 'Closed'),
-          //   ],
-          // ),
-        ),
+          child: loanListAsync.when(
+            data: (loans) {
+              final activeLoans =
+                  loans
+                      .where((e) => e.status?.toLowerCase() == 'active')
+                      .toList();
 
-        body: loanListAsync.when(
-          data: (loans) {
-            final activeLoans =
-                loans
-                    .where((e) => e.status?.toLowerCase() == 'active')
-                    .toList();
-
-            return _buildLoanList(context, activeLoans);
-          },
-          error:
-              (e, _) => Center(
-                child: Text(
-                  'Error: $e',
-                  style: GoogleFonts.poppins(
-                    color: Colors.redAccent,
-                    fontSize: 14.sp,
+              return _buildLoanList(context, activeLoans);
+            },
+            error:
+                (e, _) => Center(
+                  child: Text(
+                    'Error: $e',
+                    style: GoogleFonts.hindMadurai(
+                      color: NachiyarColors.error,
+                      fontSize: 14.sp,
+                    ),
                   ),
                 ),
-              ),
-          loading:
-              () => Center(
-                child: Lottie.asset('animations/goldcoin.json', height: 20.h),
-              ),
+            loading: () => const Center(child: NachiyarGoldLoader()),
+          ),
         ),
       ),
     );
@@ -88,7 +76,9 @@ class CustomerListScreen extends HookConsumerWidget {
       itemBuilder: (context, index) {
         final loan = loans[index];
 
-        return GestureDetector(
+        return GoldEntrance(
+          delay: Duration(milliseconds: (index * 65).clamp(0, 260)),
+          child: GestureDetector(
           onTap: () async {
             final prefs = await SharedPreferences.getInstance();
             var mfin = prefs.getString('Mfin');
@@ -104,73 +94,94 @@ class CustomerListScreen extends HookConsumerWidget {
             );
           },
           child: Container(
-            margin: EdgeInsets.only(bottom: 3.w),
-            padding: EdgeInsets.all(4.w),
+            margin: EdgeInsets.only(bottom: 3.5.w),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF0F2A44).withOpacity(0.7),
-                  const Color(0xFF1CB5E0),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              boxShadow: const [
+              gradient: NachiyarGradients.royalHero,
+              boxShadow: [
                 BoxShadow(
-                  color: Colors.black54,
-                  blurRadius: 8,
-                  offset: Offset(0, 4),
+                  color: NachiyarColors.royalDeep.withValues(alpha: 0.25),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
               ],
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: NachiyarColors.gold, width: 1.4),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _buildDetailChip('Loan Number:\n${loan.hpl}', maxLines: 2),
-                    SizedBox(width: 2.w),
-                    _buildDetailChip('Loan Type: ${loan.color ?? 'N/A'}'),
-                    const Spacer(),
-                    _buildStatusBadge(loan.status ?? ''),
-                  ],
-                ),
-                SizedBox(height: 2.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Loan Amount : ₹ ${loan.hpamount}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14.5),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 4,
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: NachiyarGradients.goldHeader,
                     ),
-                    Text(
-                      'Int : ${double.tryParse(loan.inter)?.toStringAsFixed(2) ?? '0.00'} %',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15.sp,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 1.h),
-                Text(
-                  'Branch Name : ${loan.mfin == 'NACHIYAR GOLD FINANCE' ? 'Sankarankovil' : loan.mfin}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 15.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _buildDetailChip(
+                              'Loan Number:\n${loan.hpl}',
+                              maxLines: 2,
+                            ),
+                            SizedBox(width: 2.w),
+                            _buildDetailChip(
+                              'Loan Type: ${loan.color ?? 'N/A'}',
+                            ),
+                            const Spacer(),
+                            _buildStatusBadge(loan.status ?? ''),
+                          ],
+                        ),
+                        SizedBox(height: 1.8.h),
+                        Divider(
+                          color: NachiyarColors.gold.withValues(alpha: 0.30),
+                          height: 1,
+                        ),
+                        SizedBox(height: 1.5.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Loan Amount : ₹ ${loan.hpamount}',
+                              style: GoogleFonts.hindMadurai(
+                                fontSize: 15.5.sp,
+                                color: NachiyarColors.goldCard,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              'Int : ${double.tryParse(loan.inter)?.toStringAsFixed(2) ?? '0.00'} %',
+                              style: GoogleFonts.hindMadurai(
+                                fontSize: 15.sp,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 0.8.h),
+                        Text(
+                          'Branch Name : ${loan.mfin == 'NACHIYAR GOLD FINANCE' ? 'Sankarankovil' : loan.mfin}',
+                          style: GoogleFonts.hindMadurai(
+                            fontSize: 14.5.sp,
+                            color: NachiyarColors.onDarkMuted,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+        ),
         );
       },
     );
@@ -182,26 +193,26 @@ class CustomerListScreen extends HookConsumerWidget {
     Color badgeColor;
     switch (normalizedStatus) {
       case 'active':
-        badgeColor = Colors.green;
+        badgeColor = NachiyarColors.success;
         break;
       case 'closed':
-        badgeColor = Colors.red;
+        badgeColor = NachiyarColors.magenta;
         break;
       default:
-        badgeColor = Colors.grey;
+        badgeColor = NachiyarColors.inkMuted;
     }
 
     return Container(
-      width: 15.w,
-      height: 7.w,
+      padding: EdgeInsets.symmetric(horizontal: 2.8.w, vertical: 0.7.h),
       decoration: BoxDecoration(
         color: badgeColor,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
       ),
       alignment: Alignment.center,
       child: Text(
         status,
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.hindMadurai(
           fontSize: 12.sp,
           color: Colors.white,
           fontWeight: FontWeight.bold,
@@ -213,15 +224,22 @@ class CustomerListScreen extends HookConsumerWidget {
   Widget _buildDetailChip(String label, {int maxLines = 1}) {
     return Container(
       constraints: BoxConstraints(maxWidth: 45.w),
-      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.8.h),
       decoration: BoxDecoration(
-        color: const Color(0xFF333333).withOpacity(0.9),
-        borderRadius: BorderRadius.circular(20),
+        color: NachiyarColors.navyDeep.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: NachiyarColors.goldCard.withValues(alpha: 0.45),
+        ),
       ),
       child: Text(
         maxLines: maxLines,
         label,
-        style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.white),
+        style: GoogleFonts.hindMadurai(
+          fontSize: 13.sp,
+          color: NachiyarColors.goldCard,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
