@@ -215,7 +215,7 @@ class HomeScreen extends HookConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildWelcomeHeader(context, primaryGold, resolvedName),
+            _buildWelcomeHeader(context, ref, primaryGold, resolvedName),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(4.w, 1.6.h, 4.w, 1.4.h),
@@ -609,6 +609,7 @@ class HomeScreen extends HookConsumerWidget {
 
   Widget _buildWelcomeHeader(
     BuildContext context,
+    WidgetRef ref,
     Color goldColor,
     String name,
   ) {
@@ -741,6 +742,13 @@ class HomeScreen extends HookConsumerWidget {
                               final prefs =
                                   await SharedPreferences.getInstance();
                               await prefs.clear();
+                              ref.read(dashProvider.notifier).state = null;
+                              ref.read(dashProvider2.notifier).state = [];
+                              ref.read(userProvider.notifier).state = null;
+                              if (Get.isRegistered<FullViewController>()) {
+                                Get.find<FullViewController>()
+                                    .clearSessionData();
+                              }
                               if (context.mounted) {
                                 Navigator.pop(context);
                                 Navigator.pushAndRemoveUntil(

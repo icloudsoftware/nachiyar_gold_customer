@@ -1,6 +1,8 @@
 import 'package:bounce/bounce.dart';
 import 'package:customer_gold_app/Screens/login.dart';
+import 'package:customer_gold_app/controller/dash_controller.dart';
 import 'package:customer_gold_app/controller/full_view_controller.dart';
+import 'package:customer_gold_app/controller/login_controller.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
@@ -177,6 +179,13 @@ class ProfileScreen extends HookConsumerWidget {
                                         final prefs =
                                             await SharedPreferences.getInstance();
                                         await prefs.clear();
+                                        ref.read(dashProvider.notifier).state =
+                                            null;
+                                        ref.read(dashProvider2.notifier).state =
+                                            [];
+                                        ref.read(userProvider.notifier).state =
+                                            null;
+                                        profileController.clearSessionData();
 
                                         if (context.mounted) {
                                           Navigator.pop(context);

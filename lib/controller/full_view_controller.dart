@@ -19,6 +19,13 @@ class FullViewController extends GetxController {
 
   RxBool isLoading = false.obs;
 
+  /// Clears all cached customer financial records from memory on logout.
+  void clearSessionData() {
+    loanViewDetails.clear();
+    dueListDetails.clear();
+    profileviewData.clear();
+  }
+
   // ================= LOAN FULL VIEW =================
   Future<void> LoanFullView({
     String? mfin,
@@ -34,7 +41,6 @@ class FullViewController extends GetxController {
         "pno": pno,
         "hpl": hpl,
       };
-  print(data);
       Map<String, dynamic> response =
       await ApiServices.post(
         slug: ApiConstant.FULLVIEW,

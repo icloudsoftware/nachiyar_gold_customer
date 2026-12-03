@@ -1,6 +1,7 @@
 import 'package:customer_gold_app/helper/logger.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:bot_toast/bot_toast.dart';
@@ -9,6 +10,7 @@ import 'package:customer_gold_app/firebase_options.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
+import 'package:screen_protector/screen_protector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 import 'controller/full_view_controller.dart';
@@ -26,10 +28,19 @@ void main() async {
     ),
   );
 
+  // Protect sensitive financial screens from screenshots & app-switcher preview in release builds
+  if (kReleaseMode) {
+    try {
+      await ScreenProtector.preventScreenshotOn();
+      await ScreenProtector.protectDataLeakageOn();
+    } catch (_) {
+      logger.w('Screen protection initialization skipped');
+    }
+  }
+
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(ProviderScope(child: MyApp()));
 }
-
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -38,7 +49,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+
   @override
   void initState() {
     super.initState();
@@ -47,26 +59,23 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<String?> generateFcmToken() async {
-
-
     try {
       String? fcmToken = await _firebaseMessaging.getToken();
       if (fcmToken != null) {
-        logger.wtf("Generated FCM Token: $fcmToken");
+        logger.i("FCM token initialized");
         SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setString('fcmToken', fcmToken);
       } else {
-        logger.e('FCM token is null');
+        logger.w('FCM token is null');
       }
       return fcmToken;
-    } catch (e) {
-      logger.e('Error fetching FCM token: $e');
+    } catch (_) {
+      logger.e('Error fetching FCM token');
       return null;
     }
   }
 
   Future<void> _initializeFCM() async {
-
     try {
       await generateFcmToken();
 
@@ -74,13 +83,13 @@ class _MyAppState extends State<MyApp> {
           .listen((newToken) async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             await prefs.setString('fcmToken', newToken);
-            logger.i("FCM token refreshed: $newToken");
+            logger.i("FCM token refreshed");
           })
-          .onError((err) {
-            logger.e("Error refreshing FCM token: $err");
+          .onError((_) {
+            logger.e("Error refreshing FCM token");
           });
-    } catch (e) {
-      logger.e("Error initializing FCM: $e");
+    } catch (_) {
+      logger.e("Error initializing FCM");
     }
   }
 
@@ -103,5 +112,3 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-
-/// login Password test: 9791979477, 123456

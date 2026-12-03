@@ -30,7 +30,7 @@ class CustomerFullView extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    Razorpay razorpay = Razorpay();
+    final razorpay = useMemoized(() => Razorpay());
     var fullviewCntrlr = Get.put(FullViewController());
 
     /// ------------------ Razorpay handlers ------------------
@@ -38,7 +38,7 @@ class CustomerFullView extends HookConsumerWidget {
     void _handlePaymentSuccess(PaymentSuccessResponse response) async {
       BotToast.showText(
         text: "Success ${response.paymentId}",
-        contentColor: Colors.green.withOpacity(0.8),
+        contentColor: Colors.green.withValues(alpha: 0.85),
         textStyle: TextStyle(color: Colors.white, fontSize: 14.sp),
       );
     }
@@ -46,7 +46,7 @@ class CustomerFullView extends HookConsumerWidget {
     void _handlePaymentError(PaymentFailureResponse response) {
       BotToast.showText(
         text: "Payment Process Cancelled",
-        contentColor: Colors.red.withOpacity(0.8),
+        contentColor: Colors.red.withValues(alpha: 0.85),
         textStyle: TextStyle(color: Colors.white, fontSize: 14.sp),
       );
     }
@@ -54,18 +54,30 @@ class CustomerFullView extends HookConsumerWidget {
     void _handleExternalWallet(ExternalWalletResponse response) {
       BotToast.showText(
         text: "Wallet: ${response.walletName}",
-        contentColor: Colors.green.withOpacity(0.8),
+        contentColor: Colors.green.withValues(alpha: 0.85),
         textStyle: TextStyle(color: Colors.white, fontSize: 14.sp),
       );
     }
 
     void openCheckout(String? amount) {
-      var options = {
+      final parsedAmount = double.tryParse((amount ?? '').trim());
+      if (parsedAmount == null || !parsedAmount.isFinite || parsedAmount <= 0) {
+        BotToast.showText(
+          text: "Invalid payment amount",
+          contentColor: NachiyarColors.error,
+          textStyle: TextStyle(color: Colors.white, fontSize: 13.sp),
+        );
+        return;
+      }
+
+      final customerContact =
+          (pno ?? '').trim().isNotEmpty ? '+91${pno!.trim()}' : '';
+      final options = <String, dynamic>{
         'key': ApiConstant.RAZORPAY_KEY_ID,
-        'amount': amount,
+        'amount': parsedAmount.round(),
         'name': 'Naachiyar Gold Finance',
         'description': 'Due Payment',
-        'prefill': {'contact': '+919095909311', 'email': 'mpk9494@gmail.com'},
+        if (customerContact.isNotEmpty) 'prefill': {'contact': customerContact},
         'external': {
           'wallets': ['paytm', 'Gpay'],
         },
@@ -82,7 +94,9 @@ class CustomerFullView extends HookConsumerWidget {
 
       fullviewCntrlr.LoanFullView(hpl: hpl, mfin: mfin, pno: pno);
 
-      return null;
+      return () {
+        razorpay.clear();
+      };
     }, []);
     // ONLY UI CHANGED — LOGIC SAME
 
@@ -1357,6 +1371,11 @@ class CustomerFullView extends HookConsumerWidget {
   }
 
   Widget _imageCard(String? img) {
+    final safeName = (img ?? '').trim();
+    final hasValidImage =
+        safeName.isNotEmpty &&
+        !safeName.contains('..') &&
+        !safeName.contains('/');
     return Expanded(
       child: Container(
         height: 14.h,
@@ -1367,13 +1386,19 @@ class CustomerFullView extends HookConsumerWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(13),
-          child: Image.network(
-            'https://darsana.ifon.in/user/$img',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return const Icon(Icons.image, color: NachiyarColors.goldDeep);
-            },
-          ),
+          child:
+              hasValidImage
+                  ? Image.network(
+                    'https://darsana.ifon.in/user/${Uri.encodeComponent(safeName)}',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.image,
+                        color: NachiyarColors.goldDeep,
+                      );
+                    },
+                  )
+                  : const Icon(Icons.image, color: NachiyarColors.goldDeep),
         ),
       ),
     );
@@ -1396,8 +1421,6 @@ class CustomerFullView extends HookConsumerWidget {
   }) {
     final dashModel = ref.watch(dashProvider);
     final customer = dashModel?.customer;
-    print("dashModel $dashModel");
-    print("customer ${customer}");
     return Column(
       children: [
         Container(

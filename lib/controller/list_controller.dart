@@ -14,23 +14,22 @@ class viewloanController extends StateNotifier<LoanState> {
 
     final mfin = prefs.getString('Mfin') ?? '';
     final mobile = prefs.getString('Mobile') ?? '';
-    Map<String, dynamic> data = {
+    final Map<String, dynamic> data = {
       "process": "viewloan",
       "mfin": mfin,
       "pno": mobile,
     };
-    logger.e(data);
-    print("data's: $data");
-    Map<String, dynamic> response = await ApiServices.post(
+
+    final Map<String, dynamic> response = await ApiServices.post(
       slug: ApiConstant.VIEWLOAN,
       body: data,
     );
-    if (response['success']) {
-      logger.w(response);
+
+    if (response['success'] == true) {
       final List list = response['data'] ?? [];
       return list.map((e) => ViewLoanModel.fromJson(e)).toList();
     } else {
-      logger.e(response);
+      logger.e('Failed to fetch loan data');
       throw Exception('Failed to fetch loan data');
     }
   }
