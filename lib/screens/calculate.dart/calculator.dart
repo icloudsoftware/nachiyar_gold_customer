@@ -1,4 +1,5 @@
 import 'package:customer_gold_app/controller/dash_controller.dart';
+import 'package:customer_gold_app/l10n/app_localizations.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +27,7 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings(ref.watch(languageProvider));
     final dashModel = ref.watch(dashProvider);
     final api916Rate =
         double.tryParse(
@@ -56,7 +58,7 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Please enter valid 916 gold rate per gram',
+              s.invalidRateError,
               style: GoogleFonts.hindMadurai(),
             ),
             backgroundColor: NachiyarColors.error,
@@ -69,7 +71,7 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Please enter valid gross weight',
+              s.invalidGrossError,
               style: GoogleFonts.hindMadurai(),
             ),
             backgroundColor: NachiyarColors.error,
@@ -82,7 +84,7 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Stone / Enamel deduction must be less than gross weight',
+              s.invalidDeductionError,
               style: GoogleFonts.hindMadurai(),
             ),
             backgroundColor: NachiyarColors.error,
@@ -144,37 +146,47 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        '916 Gold Loan Estimator',
-                        style: GoogleFonts.marcellus(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.bold,
-                          color: NachiyarColors.goldCard,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          s.goldLoanEstimator,
+                          maxLines: 1,
+                          style: GoogleFonts.marcellus(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold,
+                            color: NachiyarColors.goldCard,
+                          ),
                         ),
                       ),
                       SizedBox(height: 0.45.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 2.6.w,
-                          vertical: 0.25.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: NachiyarColors.navyDeep.withValues(
-                            alpha: 0.48,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 2.6.w,
+                            vertical: 0.25.h,
                           ),
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(
-                            color: NachiyarColors.goldBright.withValues(
-                              alpha: 0.65,
+                          decoration: BoxDecoration(
+                            color: NachiyarColors.navyDeep.withValues(
+                              alpha: 0.48,
+                            ),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(
+                              color: NachiyarColors.goldBright.withValues(
+                                alpha: 0.65,
+                              ),
                             ),
                           ),
-                        ),
-                        child: Text(
-                          'Purity: 22K (916) Only',
-                          style: GoogleFonts.hindMadurai(
-                            color: NachiyarColors.goldBright,
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w700,
+                          child: Text(
+                            s.purity916Only,
+                            maxLines: 1,
+                            style: GoogleFonts.hindMadurai(
+                              color: NachiyarColors.goldBright,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -220,12 +232,12 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
           hintText: hint,
           labelStyle: GoogleFonts.hindMadurai(
             color: NachiyarColors.goldText,
-            fontSize: 13.sp,
+            fontSize: 13.5.sp,
             fontWeight: FontWeight.w700,
           ),
           hintStyle: GoogleFonts.hindMadurai(
             color: NachiyarColors.inkMuted.withValues(alpha: 0.7),
-            fontSize: 12.5.sp,
+            fontSize: 13.sp,
           ),
           suffixText: suffixText,
           suffixStyle: GoogleFonts.poppins(
@@ -304,27 +316,34 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 2.0.h,
-                      decoration: BoxDecoration(
-                        gradient: NachiyarGradients.magentaAccent,
-                        borderRadius: BorderRadius.circular(99),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 4,
+                        height: 2.0.h,
+                        decoration: BoxDecoration(
+                          gradient: NachiyarGradients.magentaAccent,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 2.w),
-                    Text(
-                      'Gold Weight & Rate Details',
-                      style: GoogleFonts.marcellus(
-                        color: NachiyarColors.royalDeep,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.bold,
+                      SizedBox(width: 2.w),
+                      Expanded(
+                        child: Text(
+                          s.goldWeightRateDetails,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.marcellus(
+                            color: NachiyarColors.royalDeep,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                SizedBox(width: 2.w),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 2.6.w,
@@ -339,7 +358,7 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                     '22K (916)',
                     style: GoogleFonts.poppins(
                       color: NachiyarColors.goldInk,
-                      fontSize: 10.5.sp,
+                      fontSize: 11.5.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -349,9 +368,9 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
             SizedBox(height: 1.3.h),
             buildInputField(
               controller: rateController,
-              label: '916 Gold Rate (₹ / gram)',
-              hint: 'Enter 916 gold rate per gram',
-              suffixText: '/g',
+              label: s.goldRate916Input,
+              hint: s.goldRateHint,
+              suffixText: '/${s.gramUnit}',
               icon: Icons.currency_rupee_rounded,
               iconBg: NachiyarColors.cream,
               iconBorder: NachiyarColors.goldBorder,
@@ -360,9 +379,9 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
             SizedBox(height: 1.2.h),
             buildInputField(
               controller: grossController,
-              label: 'Gross Weight (grams)',
-              hint: 'Enter total ornament weight',
-              suffixText: 'g',
+              label: s.grossWeightInput,
+              hint: s.grossWeightHint,
+              suffixText: s.gramUnit,
               icon: Icons.scale_rounded,
               iconBg: const Color(0xFFEFF6FF),
               iconBorder: const Color(0xFFBFDBFE),
@@ -371,9 +390,9 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
             SizedBox(height: 1.2.h),
             buildInputField(
               controller: deductionController,
-              label: 'Stone / Enamel Deduction (grams)',
-              hint: '0 (Optional)',
-              suffixText: 'g',
+              label: s.deductionInput,
+              hint: s.deductionHint,
+              suffixText: s.gramUnit,
               icon: Icons.remove_circle_outline_rounded,
               iconBg: NachiyarColors.magentaTint,
               iconBorder: NachiyarColors.magentaLine,
@@ -406,25 +425,31 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                   ),
                 ],
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.calculate_rounded,
-                    color: NachiyarColors.ink,
-                    size: 20,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 3.w),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.calculate_rounded,
+                        color: NachiyarColors.ink,
+                        size: 20,
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(
+                        s.calculateEligibleLoan,
+                        style: GoogleFonts.hindMadurai(
+                          color: NachiyarColors.ink,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.5.sp,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 2.w),
-                  Text(
-                    'CALCULATE ELIGIBLE LOAN',
-                    style: GoogleFonts.hindMadurai(
-                      color: NachiyarColors.ink,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14.5.sp,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -434,23 +459,28 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
 
     Widget buildSummaryRow(String label, String value) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 0.35.h),
+        padding: EdgeInsets.symmetric(vertical: 0.32.h),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: GoogleFonts.hindMadurai(
-                color: NachiyarColors.goldInk,
-                fontSize: 12.5.sp,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.hindMadurai(
+                  color: NachiyarColors.goldInk,
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
+            SizedBox(width: 2.w),
             Text(
               value,
               style: GoogleFonts.poppins(
                 color: NachiyarColors.ink,
-                fontSize: 13.sp,
+                fontSize: 13.5.sp,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -483,26 +513,26 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               buildSummaryRow(
-                'Gross Weight',
-                '${_formatWeight(grossWeight.value)} g',
+                s.grossWeight,
+                '${_formatWeight(grossWeight.value)} ${s.gramUnit}',
               ),
               buildSummaryRow(
-                'Stone / Enamel Deduction',
-                '- ${_formatWeight(deductionWeight.value)} g',
+                s.stoneEnamelDeduction,
+                '- ${_formatWeight(deductionWeight.value)} ${s.gramUnit}',
               ),
               buildSummaryRow(
-                'Net Gold Weight (916)',
-                '${_formatWeight(netWeight.value)} g',
+                s.netGoldWeight,
+                '${_formatWeight(netWeight.value)} ${s.gramUnit}',
               ),
               Divider(
                 color: NachiyarColors.goldDeep.withValues(alpha: 0.40),
-                height: 1.5.h,
+                height: 1.4.h,
               ),
               Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(
                   horizontal: 3.5.w,
-                  vertical: 1.1.h,
+                  vertical: 1.0.h,
                 ),
                 decoration: BoxDecoration(
                   gradient: NachiyarGradients.royalHero,
@@ -512,32 +542,43 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Eligible Loan',
-                          style: GoogleFonts.marcellus(
-                            color: NachiyarColors.goldCard,
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.bold,
+                    Expanded(
+                      flex: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              s.eligibleLoan,
+                              maxLines: 1,
+                              style: GoogleFonts.marcellus(
+                                color: NachiyarColors.goldCard,
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                        ),
-                        Text(
-                          enteredRate.value > 0
-                              ? '₹${_formatInr(enteredRate.value)} / gram'
-                              : 'Net Weight × Gold Rate',
-                          style: GoogleFonts.hindMadurai(
-                            color: NachiyarColors.onDarkMuted,
-                            fontSize: 10.5.sp,
-                            fontWeight: FontWeight.w500,
+                          Text(
+                            enteredRate.value > 0
+                                ? '₹${_formatInr(enteredRate.value)} / ${s.perGram}'
+                                : s.netWeightXRate,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.hindMadurai(
+                              color: NachiyarColors.onDarkMuted,
+                              fontSize: 11.5.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     SizedBox(width: 2.w),
-                    Flexible(
+                    Expanded(
+                      flex: 4,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
@@ -569,9 +610,15 @@ class GoldLoanCalculatorScreen extends HookConsumerWidget {
         resizeToAvoidBottomInset: false,
         backgroundColor: NachiyarColors.paper,
         appBar: NachiyarTheme.appBar(
-          title: 'Gold Loan Calculator',
+          title: s.goldLoanCalculator,
           centerTitle: true,
-          titleFontSize: 16.sp,
+          titleFontSize: 15.5.sp,
+          actions: [
+            Padding(
+              padding: EdgeInsets.only(right: 3.w),
+              child: const Center(child: LanguageTogglePill(compact: true)),
+            ),
+          ],
         ),
         body: Container(
           width: double.infinity,

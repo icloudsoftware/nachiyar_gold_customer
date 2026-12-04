@@ -1,21 +1,23 @@
 import 'package:customer_gold_app/Model/areaModel.dart';
 import 'package:customer_gold_app/controller/full_view_controller.dart';
+import 'package:customer_gold_app/l10n/app_localizations.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 
-class BranchListScreen extends StatefulWidget {
+class BranchListScreen extends ConsumerStatefulWidget {
   const BranchListScreen({super.key});
 
   @override
-  State createState() => _BranchListScreenState();
+  ConsumerState<BranchListScreen> createState() => _BranchListScreenState();
 }
 
-class _BranchListScreenState extends State {
+class _BranchListScreenState extends ConsumerState<BranchListScreen> {
   final FullViewController profileController = Get.find();
   final Set<int> _expandedIndices = <int>{};
 
@@ -41,8 +43,17 @@ class _BranchListScreenState extends State {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings(ref.watch(languageProvider));
     return Scaffold(
-      appBar: NachiyarTheme.appBar(title: "Branch List"),
+      appBar: NachiyarTheme.appBar(
+        title: s.branchList,
+        actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 3.w),
+            child: const Center(child: LanguageTogglePill(compact: true)),
+          ),
+        ],
+      ),
       backgroundColor: NachiyarColors.paper,
       body: Container(
         width: double.infinity,
@@ -65,10 +76,10 @@ class _BranchListScreenState extends State {
           if (branches.isEmpty) {
             return Center(
               child: Text(
-                "No Branches Found",
+                s.noBranchesFound,
                 style: GoogleFonts.hindMadurai(
                   color: NachiyarColors.inkMuted,
-                  fontSize: 14.sp,
+                  fontSize: 14.5.sp,
                 ),
               ),
             );
@@ -199,13 +210,15 @@ class _BranchListScreenState extends State {
                             childrenPadding: EdgeInsets.zero,
                             title: Text(
                               branch.name2 ?? "No Name",
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.marcellus(
                                 color:
                                     isExpanded
                                         ? NachiyarColors.goldCard
                                         : NachiyarColors.royalDeep,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14.5.sp,
+                                fontSize: 15.sp,
                               ),
                             ),
                             children: [
@@ -245,7 +258,7 @@ class _BranchListScreenState extends State {
                                           Icons.location_on_rounded,
                                           formattedAddress.isNotEmpty
                                               ? formattedAddress
-                                              : 'No address details available',
+                                              : s.noAddressDetails,
                                         );
                                       },
                                     ),
@@ -364,25 +377,29 @@ class _BranchListScreenState extends State {
                   isPhone
                       ? Align(
                         alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 3.w,
-                            vertical: 0.45.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(
-                              color: NachiyarColors.magentaLine,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 3.w,
+                              vertical: 0.45.h,
                             ),
-                          ),
-                          child: Text(
-                            value,
-                            style: GoogleFonts.poppins(
-                              color: NachiyarColors.magentaDeep,
-                              fontSize: 12.5.sp,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.4,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                color: NachiyarColors.magentaLine,
+                              ),
+                            ),
+                            child: Text(
+                              value,
+                              style: GoogleFonts.poppins(
+                                color: NachiyarColors.magentaDeep,
+                                fontSize: 13.5.sp,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.4,
+                              ),
                             ),
                           ),
                         ),
@@ -392,7 +409,7 @@ class _BranchListScreenState extends State {
                         softWrap: true,
                         style: GoogleFonts.hindMadurai(
                           color: NachiyarColors.ink,
-                          fontSize: 12.5.sp,
+                          fontSize: 13.5.sp,
                           fontWeight: FontWeight.w600,
                           height: 1.45,
                         ),

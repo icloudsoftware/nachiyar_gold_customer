@@ -1,17 +1,20 @@
+import 'package:customer_gold_app/l10n/app_localizations.dart';
 import 'package:customer_gold_app/screens/login.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sizer/sizer.dart';
 
-class CreatePasswordScreen extends HookWidget {
+class CreatePasswordScreen extends HookConsumerWidget {
   final String phoneNumber;
 
   const CreatePasswordScreen({super.key, required this.phoneNumber});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings(ref.watch(languageProvider));
     final newPasswordController = useTextEditingController();
     final confirmPasswordController = useTextEditingController();
     final hideNewPassword = useState<bool>(true);
@@ -20,11 +23,17 @@ class CreatePasswordScreen extends HookWidget {
     return Scaffold(
       backgroundColor: NachiyarColors.paper,
       appBar: NachiyarTheme.appBar(
-        title: 'Create Password',
+        title: s.createPassword,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: NachiyarColors.goldCard),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: Center(child: LanguageTogglePill(compact: true)),
+          ),
+        ],
       ),
       body: Container(
         width: double.infinity,
@@ -62,7 +71,8 @@ class CreatePasswordScreen extends HookWidget {
                     ),
                     SizedBox(height: 1.5.h),
                     Text(
-                      'Create Password',
+                      s.createPassword,
+                      textAlign: TextAlign.center,
                       style: GoogleFonts.marcellus(
                         fontSize: 19.sp,
                         fontWeight: FontWeight.bold,
@@ -71,7 +81,7 @@ class CreatePasswordScreen extends HookWidget {
                     ),
                     SizedBox(height: 0.8.h),
                     Text(
-                      'Set a new login password for\n+91 $phoneNumber',
+                      s.setNewPasswordFor(phoneNumber),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.hindMadurai(
                         fontSize: 13.5.sp,
@@ -82,7 +92,7 @@ class CreatePasswordScreen extends HookWidget {
                     SizedBox(height: 3.5.h),
                     _buildPasswordField(
                       controller: newPasswordController,
-                      hint: 'New Password',
+                      hint: s.newPassword,
                       obscureText: hideNewPassword.value,
                       onToggleVisibility:
                           () => hideNewPassword.value = !hideNewPassword.value,
@@ -90,7 +100,7 @@ class CreatePasswordScreen extends HookWidget {
                     SizedBox(height: 2.h),
                     _buildPasswordField(
                       controller: confirmPasswordController,
-                      hint: 'Confirm Password',
+                      hint: s.confirmPassword,
                       obscureText: hideConfirmPassword.value,
                       onToggleVisibility:
                           () =>
@@ -108,7 +118,7 @@ class CreatePasswordScreen extends HookWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Please fill in both password fields',
+                                s.fillBothPasswords,
                                 style: GoogleFonts.hindMadurai(),
                               ),
                               backgroundColor: NachiyarColors.error,
@@ -121,7 +131,7 @@ class CreatePasswordScreen extends HookWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Password must be at least 4 characters',
+                                s.minPasswordLen,
                                 style: GoogleFonts.hindMadurai(),
                               ),
                               backgroundColor: NachiyarColors.error,
@@ -134,7 +144,7 @@ class CreatePasswordScreen extends HookWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Passwords do not match',
+                                s.passwordsMismatch,
                                 style: GoogleFonts.hindMadurai(),
                               ),
                               backgroundColor: NachiyarColors.error,
@@ -147,7 +157,7 @@ class CreatePasswordScreen extends HookWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Password created successfully! Please login.',
+                              s.passwordCreated,
                               style: GoogleFonts.hindMadurai(),
                             ),
                             backgroundColor: NachiyarColors.success,
@@ -181,12 +191,15 @@ class CreatePasswordScreen extends HookWidget {
                             ),
                           ],
                         ),
-                        child: Text(
-                          'Save Password',
-                          style: GoogleFonts.hindMadurai(
-                            color: NachiyarColors.ink,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            s.savePassword,
+                            style: GoogleFonts.hindMadurai(
+                              color: NachiyarColors.ink,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),

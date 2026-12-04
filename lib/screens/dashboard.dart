@@ -1,3 +1,5 @@
+import 'package:customer_gold_app/l10n/app_localizations.dart';
+import 'package:customer_gold_app/provider/profile_photo_provider.dart';
 import 'package:customer_gold_app/screens/branchlist.dart';
 import 'package:customer_gold_app/screens/calculate.dart/calculator.dart';
 import 'package:customer_gold_app/screens/profile.dart';
@@ -17,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 import 'package:customer_gold_app/services/update_service.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
+import 'package:customer_gold_app/widgets/customer_avatar.dart';
 import 'package:customer_gold_app/widgets/gold_animations.dart';
 import '../controller/full_view_controller.dart';
 import '../controller/login_controller.dart';
@@ -33,6 +36,7 @@ class Dashboard extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardState = ref.watch(dashboardControllerProvider);
     final dashboardController = ref.read(dashboardControllerProvider.notifier);
+    final s = AppStrings(ref.watch(languageProvider));
     final currentIndex = useState(0);
 
     final List<Widget> screens = [
@@ -77,32 +81,34 @@ class Dashboard extends HookConsumerWidget {
           unselectedItemColor: NachiyarColors.onDarkMuted,
           selectedLabelStyle: GoogleFonts.hindMadurai(
             fontWeight: FontWeight.w700,
+            fontSize: 12,
           ),
           unselectedLabelStyle: GoogleFonts.hindMadurai(
             fontWeight: FontWeight.w500,
+            fontSize: 11.5,
           ),
           type: BottomNavigationBarType.fixed,
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home_rounded),
+              label: s.navHome,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              activeIcon: Icon(Icons.account_balance_wallet_rounded),
-              label: 'Loans',
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              activeIcon: const Icon(Icons.account_balance_wallet_rounded),
+              label: s.navLoans,
             ),
             // BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
             BottomNavigationBarItem(
-              icon: Icon(Icons.calculate_outlined),
-              activeIcon: Icon(Icons.calculate_rounded),
-              label: 'Calculator',
+              icon: const Icon(Icons.calculate_outlined),
+              activeIcon: const Icon(Icons.calculate_rounded),
+              label: s.navCalculator,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.badge_outlined),
-              activeIcon: Icon(Icons.badge_rounded),
-              label: 'BranchList',
+              icon: const Icon(Icons.badge_outlined),
+              activeIcon: const Icon(Icons.badge_rounded),
+              label: s.navBranches,
             ),
           ],
         ),
@@ -122,6 +128,7 @@ class HomeScreen extends HookConsumerWidget {
     final customerDetails = ref.watch(dashProvider2);
     final user = ref.watch(userProvider);
     final controller = ref.read(dashboardControllerProvider.notifier);
+    final s = AppStrings(ref.watch(languageProvider));
 
     const primaryGold = Color(0xFFFFD700);
     const secondaryGold = Color(0xFFF9D423);
@@ -174,6 +181,9 @@ class HomeScreen extends HookConsumerWidget {
         if (stored != null && stored.trim().isNotEmpty) {
           userNameState.value = stored.trim();
         }
+        await ref
+            .read(profilePhotoProvider.notifier)
+            .loadForCurrentUser(prefs.getString('Mobile'));
       }
 
       loadName();
@@ -215,7 +225,7 @@ class HomeScreen extends HookConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildWelcomeHeader(context, ref, primaryGold, resolvedName),
+            _buildWelcomeHeader(context, ref, primaryGold, resolvedName, s),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(4.w, 1.6.h, 4.w, 1.4.h),
@@ -234,6 +244,7 @@ class HomeScreen extends HookConsumerWidget {
                         int.tryParse(customerDetail?.activeGoldLoans ?? '0') ??
                             0,
                         customer.goldRate,
+                        s,
                       ),
                     ),
                     SizedBox(height: 1.4.h),
@@ -289,12 +300,12 @@ class HomeScreen extends HookConsumerWidget {
                     SizedBox(height: 1.4.h),
                     GoldEntrance(
                       delay: const Duration(milliseconds: 210),
-                      child: _buildQuickActionsRow(context),
+                      child: _buildQuickActionsRow(context, s),
                     ),
                     SizedBox(height: 1.2.h),
                     GoldEntrance(
                       delay: const Duration(milliseconds: 270),
-                      child: _buildSupportStrip(),
+                      child: _buildSupportStrip(s),
                     ),
                   ],
                 ),
@@ -306,13 +317,13 @@ class HomeScreen extends HookConsumerWidget {
     );
   }
 
-  Widget _buildQuickActionsRow(BuildContext context) {
+  Widget _buildQuickActionsRow(BuildContext context, AppStrings s) {
     return Row(
       children: [
         Expanded(
           child: _buildQuickActionTile(
-            title: 'Loans',
-            subtitle: 'View All',
+            title: s.quickLoans,
+            subtitle: s.quickViewAll,
             icon: Icons.account_balance_wallet_rounded,
             gradient: NachiyarGradients.royalHero,
             borderColor: NachiyarColors.gold,
@@ -329,7 +340,7 @@ class HomeScreen extends HookConsumerWidget {
               } else {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => CustomerListScreen()),
+                  MaterialPageRoute(builder: (_) => const CustomerListScreen()),
                 );
               }
             },
@@ -338,8 +349,8 @@ class HomeScreen extends HookConsumerWidget {
         SizedBox(width: 2.6.w),
         Expanded(
           child: _buildQuickActionTile(
-            title: 'Calculator',
-            subtitle: 'Estimate',
+            title: s.quickCalculator,
+            subtitle: s.quickEstimate,
             icon: Icons.calculate_rounded,
             gradient: NachiyarGradients.goldPanel,
             borderColor: NachiyarColors.goldDeep,
@@ -367,8 +378,8 @@ class HomeScreen extends HookConsumerWidget {
         SizedBox(width: 2.6.w),
         Expanded(
           child: _buildQuickActionTile(
-            title: 'Branches',
-            subtitle: 'Near You',
+            title: s.quickBranches,
+            subtitle: s.quickNearYou,
             icon: Icons.location_on_rounded,
             gradient: NachiyarGradients.magentaAccent,
             borderColor: NachiyarColors.gold,
@@ -465,27 +476,31 @@ class HomeScreen extends HookConsumerWidget {
                         ),
                       ),
                       SizedBox(height: 0.65.h),
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.hindMadurai(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w800,
-                          color: titleColor,
-                          height: 1.1,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          style: GoogleFonts.hindMadurai(
+                            fontSize: 13.5.sp,
+                            fontWeight: FontWeight.w800,
+                            color: titleColor,
+                            height: 1.15,
+                          ),
                         ),
                       ),
                       SizedBox(height: 0.15.h),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.hindMadurai(
-                          fontSize: 10.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color: subtitleColor,
-                          height: 1.1,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          subtitle,
+                          maxLines: 1,
+                          style: GoogleFonts.hindMadurai(
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: subtitleColor,
+                            height: 1.1,
+                          ),
                         ),
                       ),
                     ],
@@ -499,7 +514,7 @@ class HomeScreen extends HookConsumerWidget {
     );
   }
 
-  Widget _buildSupportStrip() {
+  Widget _buildSupportStrip(AppStrings s) {
     return GestureDetector(
       onTap: () async {
         await EasyLauncher.url(
@@ -549,10 +564,12 @@ class HomeScreen extends HookConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'For More Information',
+                      s.forMoreInfo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.marcellus(
                         color: NachiyarColors.goldCard,
-                        fontSize: 13.sp,
+                        fontSize: 13.5.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -584,10 +601,10 @@ class HomeScreen extends HookConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Visit',
+                      s.visit,
                       style: GoogleFonts.hindMadurai(
                         color: NachiyarColors.ink,
-                        fontSize: 12.sp,
+                        fontSize: 12.5.sp,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -612,6 +629,7 @@ class HomeScreen extends HookConsumerWidget {
     WidgetRef ref,
     Color goldColor,
     String name,
+    AppStrings s,
   ) {
     final topInset = MediaQuery.of(context).padding.top;
     return Stack(
@@ -652,26 +670,33 @@ class HomeScreen extends HookConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Profile Avatar (left)
-                  GestureDetector(
-                    onTap: () => Get.to(() => ProfileScreen()),
-                    child: Container(
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: NachiyarGradients.goldButton,
-                        boxShadow: [
-                          BoxShadow(
-                            color: NachiyarColors.gold.withValues(alpha: 0.45),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
+                  Builder(
+                    builder: (context) {
+                      final profilePhotoBytes = ref.watch(profilePhotoProvider);
+                      return GestureDetector(
+                        onTap: () => Get.to(() => ProfileScreen()),
+                        child: Container(
+                          padding: const EdgeInsets.all(2.5),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: NachiyarGradients.goldButton,
+                            boxShadow: [
+                              BoxShadow(
+                                color: NachiyarColors.gold.withValues(
+                                  alpha: 0.45,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: const CircleAvatar(
-                        backgroundImage: AssetImage('assets/images/profile.jpg'),
-                        radius: 21,
-                      ),
-                    ),
+                          child: CustomerAvatar(
+                            photoBytes: profilePhotoBytes,
+                            size: 42,
+                          ),
+                        ),
+                      );
+                    },
                   ),
 
                   // Center Transparent Logo with subtle breathing gold aura
@@ -708,14 +733,14 @@ class HomeScreen extends HookConsumerWidget {
                           ),
                         ),
                         title: Text(
-                          'Confirm Logout',
+                          s.confirmLogout,
                           style: GoogleFonts.marcellus(
                             fontWeight: FontWeight.bold,
                             color: NachiyarColors.royalDeep,
                           ),
                         ),
                         content: Text(
-                          'Are you sure you want to logout?',
+                          s.logoutPrompt,
                           style: GoogleFonts.hindMadurai(
                             color: NachiyarColors.inkMuted,
                           ),
@@ -724,7 +749,7 @@ class HomeScreen extends HookConsumerWidget {
                           TextButton(
                             onPressed: () => Navigator.pop(context),
                             child: Text(
-                              'Cancel',
+                              s.cancel,
                               style: GoogleFonts.hindMadurai(
                                 color: NachiyarColors.inkMuted,
                                 fontWeight: FontWeight.w600,
@@ -741,7 +766,27 @@ class HomeScreen extends HookConsumerWidget {
                             onPressed: () async {
                               final prefs =
                                   await SharedPreferences.getInstance();
+                              final savedLang = prefs.getString(
+                                'app_language_code',
+                              );
+                              final savedPhotos =
+                                  ProfilePhotoController.snapshotSavedPhotos(
+                                    prefs,
+                                  );
                               await prefs.clear();
+                              if (savedLang != null) {
+                                await prefs.setString(
+                                  'app_language_code',
+                                  savedLang,
+                                );
+                              }
+                              await ProfilePhotoController.restoreSavedPhotos(
+                                prefs,
+                                savedPhotos,
+                              );
+                              ref
+                                  .read(profilePhotoProvider.notifier)
+                                  .clearInMemory();
                               ref.read(dashProvider.notifier).state = null;
                               ref.read(dashProvider2.notifier).state = [];
                               ref.read(userProvider.notifier).state = null;
@@ -759,7 +804,7 @@ class HomeScreen extends HookConsumerWidget {
                               }
                             },
                             child: Text(
-                              'Logout',
+                              s.logout,
                               style: GoogleFonts.hindMadurai(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -814,12 +859,16 @@ class HomeScreen extends HookConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            'Welcome back, ',
-                            style: GoogleFonts.hindMadurai(
-                              fontSize: 13.sp,
-                              color: NachiyarColors.goldCard,
-                              fontWeight: FontWeight.w500,
+                          Flexible(
+                            child: Text(
+                              s.welcomeBack,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.hindMadurai(
+                                fontSize: 13.5.sp,
+                                color: NachiyarColors.goldCard,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           Text('👋', style: TextStyle(fontSize: 12.sp)),
@@ -827,7 +876,7 @@ class HomeScreen extends HookConsumerWidget {
                       ),
                       SizedBox(height: 0.15.h),
                       Text(
-                        name.isNotEmpty ? name : 'No Customer',
+                        name.isNotEmpty ? name : s.noCustomer,
                         style: GoogleFonts.marcellus(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w700,
@@ -840,6 +889,9 @@ class HomeScreen extends HookConsumerWidget {
                     ],
                   ),
                 ),
+                SizedBox(width: 2.w),
+                const LanguageTogglePill(compact: true),
+                SizedBox(width: 2.w),
                 Container(
                   padding: EdgeInsets.all(1.8.w),
                   decoration: BoxDecoration(
@@ -878,6 +930,7 @@ class HomeScreen extends HookConsumerWidget {
     int interstPayable,
     int currentLon,
     dynamic goldPrice,
+    AppStrings s,
   ) {
     return IntrinsicHeight(
       child: Row(
@@ -885,20 +938,26 @@ class HomeScreen extends HookConsumerWidget {
         children: [
           Expanded(
             child: _buildStatCard(
-              'Current Loan',
+              s.currentLoan,
               '$currentLon',
               Icons.payment_outlined,
               Color(0xFFE8F5E9),
               () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => CustomerListScreen()),
-                );
+                if (onNavigateTab != null) {
+                  onNavigateTab!(1);
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CustomerListScreen(),
+                    ),
+                  );
+                }
               },
             ),
           ),
           SizedBox(width: 2.8.w),
-          Expanded(child: _buildGoldPriceTracker(primaryGold, goldPrice)),
+          Expanded(child: _buildGoldPriceTracker(primaryGold, goldPrice, s)),
         ],
       ),
     );
@@ -968,12 +1027,17 @@ class HomeScreen extends HookConsumerWidget {
                 ),
               ),
               SizedBox(height: 0.3.h),
-              Text(
-                title,
-                style: GoogleFonts.hindMadurai(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: NachiyarColors.goldCard,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  style: GoogleFonts.hindMadurai(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
+                    color: NachiyarColors.goldCard,
+                  ),
                 ),
               ),
             ],
@@ -1141,7 +1205,11 @@ class HomeScreen extends HookConsumerWidget {
     return type.contains('Valuation') ? Colors.green : Colors.white;
   }
 
-  Widget _buildGoldPriceTracker(Color goldColor, dynamic goldRate) {
+  Widget _buildGoldPriceTracker(
+    Color goldColor,
+    dynamic goldRate,
+    AppStrings s,
+  ) {
     return GoldShimmerSweep(
       duration: const Duration(milliseconds: 3000),
       borderRadius: BorderRadius.circular(16),
@@ -1175,11 +1243,14 @@ class HomeScreen extends HookConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '916 Gold Rate (only)',
+                      s.goldRate916Only,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.hindMadurai(
-                        fontSize: 12.5.sp,
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
                         color: NachiyarColors.goldInk,
+                        height: 1.15,
                       ),
                     ),
                     SizedBox(height: 0.6.h),
@@ -1190,9 +1261,9 @@ class HomeScreen extends HookConsumerWidget {
                         '₹${goldRate?.gdays ?? 0}/g',
                         maxLines: 1,
                         softWrap: false,
-                        style: GoogleFonts.hindMadurai(
-                          fontSize: 17.sp,
-                          fontWeight: FontWeight.w800,
+                        style: GoogleFonts.poppins(
+                          fontSize: 16.5.sp,
+                          fontWeight: FontWeight.w700,
                           color: NachiyarColors.ink,
                         ),
                       ),

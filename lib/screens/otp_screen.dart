@@ -1,19 +1,22 @@
 import 'dart:async';
+import 'package:customer_gold_app/l10n/app_localizations.dart';
 import 'package:customer_gold_app/screens/create_password_screen.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:sizer/sizer.dart';
 
-class OtpScreen extends HookWidget {
+class OtpScreen extends HookConsumerWidget {
   final String phoneNumber;
 
   const OtpScreen({super.key, required this.phoneNumber});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings(ref.watch(languageProvider));
     final errorController = useMemoized(
       () => StreamController<ErrorAnimationType>(),
     );
@@ -38,11 +41,17 @@ class OtpScreen extends HookWidget {
     return Scaffold(
       backgroundColor: NachiyarColors.paper,
       appBar: NachiyarTheme.appBar(
-        title: 'Verify OTP',
+        title: s.verifyOtp,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: NachiyarColors.goldCard),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: Center(child: LanguageTogglePill(compact: true)),
+          ),
+        ],
       ),
       body: Container(
         width: double.infinity,
@@ -80,7 +89,8 @@ class OtpScreen extends HookWidget {
                     ),
                     SizedBox(height: 1.5.h),
                     Text(
-                      'Verify OTP',
+                      s.verifyOtp,
+                      textAlign: TextAlign.center,
                       style: GoogleFonts.marcellus(
                         fontSize: 19.sp,
                         fontWeight: FontWeight.bold,
@@ -89,7 +99,7 @@ class OtpScreen extends HookWidget {
                     ),
                     SizedBox(height: 1.h),
                     Text(
-                      'Enter the 6-digit OTP sent to\n+91 $phoneNumber',
+                      s.enterOtpSentTo(phoneNumber),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.hindMadurai(
                         fontSize: 13.5.sp,
@@ -127,11 +137,12 @@ class OtpScreen extends HookWidget {
                       onChanged: (_) {},
                     ),
                     SizedBox(height: 2.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          "Didn't receive OTP? ",
+                          s.didntReceiveOtp,
                           style: GoogleFonts.hindMadurai(
                             fontSize: 13.sp,
                             color: NachiyarColors.inkMuted,
@@ -146,7 +157,7 @@ class OtpScreen extends HookWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          'OTP resent to +91 $phoneNumber',
+                                          s.otpResentTo(phoneNumber),
                                           style: GoogleFonts.hindMadurai(),
                                         ),
                                         backgroundColor: NachiyarColors.success,
@@ -156,8 +167,8 @@ class OtpScreen extends HookWidget {
                                   : null,
                           child: Text(
                             secondsRemaining.value > 0
-                                ? 'Resend in ${secondsRemaining.value}s'
-                                : 'Resend OTP',
+                                ? s.resendIn(secondsRemaining.value)
+                                : s.resendOtp,
                             style: GoogleFonts.hindMadurai(
                               fontSize: 13.5.sp,
                               fontWeight: FontWeight.w700,
@@ -179,7 +190,7 @@ class OtpScreen extends HookWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Please enter the 6-digit OTP',
+                                s.enterSixDigitOtp,
                                 style: GoogleFonts.hindMadurai(),
                               ),
                               backgroundColor: NachiyarColors.error,
@@ -220,12 +231,15 @@ class OtpScreen extends HookWidget {
                             ),
                           ],
                         ),
-                        child: Text(
-                          'Verify & Continue',
-                          style: GoogleFonts.hindMadurai(
-                            color: NachiyarColors.ink,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            s.verifyAndContinue,
+                            style: GoogleFonts.hindMadurai(
+                              color: NachiyarColors.ink,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),

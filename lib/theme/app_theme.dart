@@ -211,13 +211,18 @@ class NachiyarTheme {
       actions: actions,
       foregroundColor: NachiyarColors.goldCard,
       backgroundColor: Colors.transparent,
-      title: Text(
-        title,
-        style: GoogleFonts.marcellus(
-          color: NachiyarColors.goldCard,
-          fontSize: titleFontSize ?? 20,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: centerTitle ? Alignment.center : Alignment.centerLeft,
+        child: Text(
+          title,
+          maxLines: 1,
+          style: GoogleFonts.marcellus(
+            color: NachiyarColors.goldCard,
+            fontSize: titleFontSize ?? 20,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
+          ),
         ),
       ),
       flexibleSpace: Container(

@@ -1,3 +1,4 @@
+import 'package:customer_gold_app/l10n/app_localizations.dart';
 import 'package:customer_gold_app/provider/auth_provider.dart';
 import 'package:customer_gold_app/screens/otp_screen.dart';
 import 'package:customer_gold_app/services/update_service.dart';
@@ -6,15 +7,16 @@ import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sizer/sizer.dart';
 
-class Login extends HookWidget {
+class Login extends HookConsumerWidget {
   const Login({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings(ref.watch(languageProvider));
     final selectedTab = useState<int>(0); // 0 = Login, 1 = Create New
     final hidePassword = useState<bool>(true);
     final paswordController = useTextEditingController();
@@ -85,6 +87,11 @@ class Login extends HookWidget {
                     ),
                     child: Column(
                       children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: const LanguageTogglePill(),
+                        ),
+                        SizedBox(height: 0.5.h),
                         GoldAuraPulse(
                           padding: EdgeInsets.all(2.w),
                           glowOpacity: 0.30,
@@ -110,15 +117,21 @@ class Login extends HookWidget {
                                 ),
                               ),
                             ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 2.5.w),
-                              child: Text(
-                                'Secure & Smart Gold Loans',
-                                style: GoogleFonts.marcellus(
-                                  fontSize: 15.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: NachiyarColors.goldCard,
-                                  letterSpacing: 0.5,
+                            Flexible(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 2.5.w,
+                                ),
+                                child: Text(
+                                  s.appTagline,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  style: GoogleFonts.marcellus(
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: NachiyarColors.goldCard,
+                                    letterSpacing: 0.4,
+                                  ),
                                 ),
                               ),
                             ),
@@ -222,12 +235,12 @@ class Login extends HookWidget {
                           child: Row(
                             children: [
                               _buildTabButton(
-                                title: 'Login',
+                                title: s.login,
                                 isSelected: selectedTab.value == 0,
                                 onTap: () => selectedTab.value = 0,
                               ),
                               _buildTabButton(
-                                title: 'Create New',
+                                title: s.createNew,
                                 isSelected: selectedTab.value == 1,
                                 onTap: () => selectedTab.value = 1,
                               ),
@@ -241,13 +254,13 @@ class Login extends HookWidget {
                           _buildInputField(
                             keyboardType: TextInputType.phone,
                             controller: phoneController,
-                            hint: 'Phone Number',
+                            hint: s.phoneNumber,
                             icon: Icons.phone_android_rounded,
                           ),
                           SizedBox(height: 2.h),
                           _buildInputField(
                             controller: paswordController,
-                            hint: 'Password',
+                            hint: s.password,
                             icon: Icons.lock_outline_rounded,
                             keyboardType: TextInputType.text,
                             isPassword: hidePassword.value,
@@ -338,16 +351,22 @@ class Login extends HookWidget {
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
-                                                Text(
-                                                  'Login',
-                                                  style:
-                                                      GoogleFonts.hindMadurai(
-                                                        color:
-                                                            NachiyarColors.ink,
-                                                        fontSize: 16.sp,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                      ),
+                                                Flexible(
+                                                  child: Text(
+                                                    s.login,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style:
+                                                        GoogleFonts.hindMadurai(
+                                                          color:
+                                                              NachiyarColors
+                                                                  .ink,
+                                                          fontSize: 16.sp,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                  ),
                                                 ),
                                                 SizedBox(width: 2.w),
                                                 const Icon(
@@ -394,7 +413,7 @@ class Login extends HookWidget {
                                 SizedBox(width: 2.5.w),
                                 Expanded(
                                   child: Text(
-                                    'Existing customers can enter their registered mobile number to verify via OTP and create a login password.',
+                                    s.createNewInfo,
                                     style: GoogleFonts.hindMadurai(
                                       fontSize: 13.sp,
                                       color: NachiyarColors.magentaDeep,
@@ -409,7 +428,7 @@ class Login extends HookWidget {
                           _buildInputField(
                             keyboardType: TextInputType.phone,
                             controller: createPhoneController,
-                            hint: 'Registered Phone Number',
+                            hint: s.registeredPhone,
                             icon: Icons.phone_android_rounded,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
@@ -424,7 +443,7 @@ class Login extends HookWidget {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      'Please enter a valid 10-digit phone number',
+                                      s.validPhoneError,
                                       style: GoogleFonts.hindMadurai(),
                                     ),
                                     backgroundColor: NachiyarColors.error,
@@ -468,12 +487,16 @@ class Login extends HookWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      'Send OTP',
-                                      style: GoogleFonts.hindMadurai(
-                                        color: NachiyarColors.ink,
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w700,
+                                    Flexible(
+                                      child: Text(
+                                        s.sendOtp,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.hindMadurai(
+                                          color: NachiyarColors.ink,
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                     SizedBox(width: 2.w),
@@ -529,15 +552,22 @@ class Login extends HookWidget {
                     : null,
           ),
           alignment: Alignment.center,
-          child: Text(
-            title,
-            style: GoogleFonts.hindMadurai(
-              fontSize: 14.5.sp,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              color:
-                  isSelected
-                      ? NachiyarColors.goldCard
-                      : NachiyarColors.inkMuted,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                title,
+                maxLines: 1,
+                style: GoogleFonts.hindMadurai(
+                  fontSize: 14.5.sp,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color:
+                      isSelected
+                          ? NachiyarColors.goldCard
+                          : NachiyarColors.inkMuted,
+                ),
+              ),
             ),
           ),
         ),

@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Nachiyar needs camera access so you can take a customer profile photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Nachiyar needs photo library access so you can choose a customer profile photo.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

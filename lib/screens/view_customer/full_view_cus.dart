@@ -3,6 +3,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:customer_gold_app/const/global_const.dart';
 import 'package:customer_gold_app/controller/full_view_controller.dart';
 import 'package:customer_gold_app/helper/max_value.dart';
+import 'package:customer_gold_app/l10n/app_localizations.dart';
 import 'package:customer_gold_app/theme/app_theme.dart';
 import 'package:customer_gold_app/widgets/gold_animations.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,7 @@ class CustomerFullView extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings(ref.watch(languageProvider));
     final razorpay = useMemoized(() => Razorpay());
     var fullviewCntrlr = Get.put(FullViewController());
 
@@ -116,6 +118,12 @@ class CustomerFullView extends HookConsumerWidget {
         "Partial Amount",
       ];
 
+      String optionLabel(String option) {
+        if (option == "Interest Amount") return s.interestAmountOpt;
+        if (option == "Loan Closure") return s.loanClosure;
+        return s.partialAmountOpt;
+      }
+
       showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -153,12 +161,16 @@ class CustomerFullView extends HookConsumerWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                "Loan Payment",
-                                style: GoogleFonts.marcellus(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: NachiyarColors.royalDeep,
+                              Expanded(
+                                child: Text(
+                                  s.loanPayment,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.marcellus(
+                                    fontSize: 17.5.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: NachiyarColors.royalDeep,
+                                  ),
                                 ),
                               ),
                               IconButton(
@@ -185,7 +197,9 @@ class CustomerFullView extends HookConsumerWidget {
                                   } else if (option == "Loan Closure") {
                                     badgeText = "₹ $closureAmount";
                                   } else if (option == "Partial Amount") {
-                                    badgeText = "Max ₹ $interestAmount";
+                                    badgeText = s.maxAmountLabel(
+                                      interestAmount,
+                                    );
                                   }
 
                                   final isSelected = selectedType == option;
@@ -211,11 +225,14 @@ class CustomerFullView extends HookConsumerWidget {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Flexible(
+                                          Expanded(
+                                            flex: 6,
                                             child: Text(
-                                              option,
+                                              optionLabel(option),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.hindMadurai(
-                                                fontSize: 14.5.sp,
+                                                fontSize: 14.sp,
                                                 fontWeight:
                                                     isSelected
                                                         ? FontWeight.w700
@@ -225,15 +242,24 @@ class CustomerFullView extends HookConsumerWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 6),
-                                          Text(
-                                            badgeText,
-                                            style: GoogleFonts.hindMadurai(
-                                              fontSize: 15.sp,
-                                              fontWeight: FontWeight.bold,
-                                              color:
-                                                  isSelected
-                                                      ? NachiyarColors.royalMid
-                                                      : NachiyarColors.goldText,
+                                          Flexible(
+                                            flex: 5,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerRight,
+                                              child: Text(
+                                                badgeText,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14.sp,
+                                                  fontWeight: FontWeight.bold,
+                                                  color:
+                                                      isSelected
+                                                          ? NachiyarColors
+                                                              .royalMid
+                                                          : NachiyarColors
+                                                              .goldText,
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -291,15 +317,15 @@ class CustomerFullView extends HookConsumerWidget {
                             decoration: InputDecoration(
                               labelText:
                                   selectedType == "Partial Amount"
-                                      ? "Enter Partial Amount"
-                                      : selectedType,
+                                      ? s.enterPartialAmount
+                                      : optionLabel(selectedType),
                               labelStyle: GoogleFonts.hindMadurai(
                                 fontSize: 13.5.sp,
                                 color: NachiyarColors.goldText,
                               ),
                               hintText:
                                   selectedType == "Partial Amount"
-                                      ? "Enter amount ≤ ₹$interestAmount"
+                                      ? s.enterLessThan(interestAmount)
                                       : null,
                               hintStyle: GoogleFonts.hindMadurai(
                                 fontSize: 13.5.sp,
@@ -307,7 +333,7 @@ class CustomerFullView extends HookConsumerWidget {
                               ),
                               helperText:
                                   selectedType == "Partial Amount"
-                                      ? "Payable within interest amount (₹$interestAmount)"
+                                      ? s.payableWithinInterest(interestAmount)
                                       : null,
                               helperStyle: GoogleFonts.hindMadurai(
                                 fontSize: 12.sp,
@@ -376,7 +402,10 @@ class CustomerFullView extends HookConsumerWidget {
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      "UPI-ல் ஒரு நாளைக்கு அதிகபட்சம் ₹1,00,000 மட்டுமே செலுத்த முடியும். பெரிய தொகைகளுக்கு Net Banking அல்லது Partial Payment-ஐப் பயன்படுத்தவும்.",
+                                      s.t(
+                                        "UPI allows a maximum of ₹1,00,000 per day. For larger amounts, please use Net Banking or Partial Payment.",
+                                        "UPI-ல் ஒரு நாளைக்கு அதிகபட்சம் ₹1,00,000 மட்டுமே செலுத்த முடியும். பெரிய தொகைகளுக்கு Net Banking அல்லது Partial Payment-ஐப் பயன்படுத்தவும்.",
+                                      ),
                                       style: GoogleFonts.hindMadurai(
                                         fontSize: 12.5.sp,
                                         color: NachiyarColors.magentaDeep,
@@ -398,7 +427,7 @@ class CustomerFullView extends HookConsumerWidget {
                               TextButton(
                                 onPressed: () => Navigator.pop(context),
                                 child: Text(
-                                  "Cancel",
+                                  s.cancel,
                                   style: GoogleFonts.hindMadurai(
                                     color: NachiyarColors.inkMuted,
                                     fontSize: 14.5.sp,
@@ -407,63 +436,73 @@ class CustomerFullView extends HookConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: NachiyarColors.goldVibrant,
-                                  elevation: 2,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 6.w,
-                                    vertical: 1.2.h,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: const BorderSide(
-                                      color: NachiyarColors.goldDeep,
+                              Flexible(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: NachiyarColors.goldVibrant,
+                                    elevation: 2,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 5.w,
+                                      vertical: 1.2.h,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: const BorderSide(
+                                        color: NachiyarColors.goldDeep,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                onPressed: () {
-                                  final enteredText =
-                                      amountController.text.trim();
-                                  final enteredAmount =
-                                      double.tryParse(enteredText) ?? 0;
+                                  onPressed: () {
+                                    final enteredText =
+                                        amountController.text.trim();
+                                    final enteredAmount =
+                                        double.tryParse(enteredText) ?? 0;
 
-                                  if (enteredText.isEmpty ||
-                                      enteredAmount <= 0) {
-                                    BotToast.showText(
-                                      text: "Please enter a valid amount",
-                                      contentColor: NachiyarColors.error,
-                                      textStyle: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13.sp,
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                    if (enteredText.isEmpty ||
+                                        enteredAmount <= 0) {
+                                      BotToast.showText(
+                                        text: s.t(
+                                          "Please enter a valid amount",
+                                          "சரியான தொகையை உள்ளிடவும்",
+                                        ),
+                                        contentColor: NachiyarColors.error,
+                                        textStyle: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13.sp,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                                  if (selectedType == "Partial Amount" &&
-                                      enteredAmount > maxInterest) {
-                                    BotToast.showText(
-                                      text:
+                                    if (selectedType == "Partial Amount" &&
+                                        enteredAmount > maxInterest) {
+                                      BotToast.showText(
+                                        text: s.t(
                                           "Partial amount cannot exceed Interest Amount (₹$interestAmount)",
-                                      contentColor: NachiyarColors.error,
-                                      textStyle: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13.sp,
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                          "பகுதித் தொகை வட்டித் தொகையை (₹$interestAmount) விட அதிகமாக இருக்கக் கூடாது",
+                                        ),
+                                        contentColor: NachiyarColors.error,
+                                        textStyle: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13.sp,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                                  Navigator.pop(context);
-                                  openCheckout(enteredText);
-                                },
-                                child: Text(
-                                  "Pay Now",
-                                  style: GoogleFonts.hindMadurai(
-                                    color: NachiyarColors.ink,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14.5.sp,
+                                    Navigator.pop(context);
+                                    openCheckout(enteredText);
+                                  },
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      s.payNow,
+                                      style: GoogleFonts.hindMadurai(
+                                        color: NachiyarColors.ink,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14.5.sp,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -505,12 +544,18 @@ class CustomerFullView extends HookConsumerWidget {
       backgroundColor: NachiyarColors.paper,
 
       appBar: NachiyarTheme.appBar(
-        title: 'Loan Details',
+        title: s.loanDetails,
         titleFontSize: 16.sp,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: NachiyarColors.goldCard),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 3.w),
+            child: const Center(child: LanguageTogglePill(compact: true)),
+          ),
+        ],
       ),
 
       body: Container(
@@ -571,23 +616,27 @@ class CustomerFullView extends HookConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Loan Amount",
+                            s.loanAmount,
                             style: GoogleFonts.hindMadurai(
                               color: NachiyarColors.goldCard,
-                              fontSize: 13.5.sp,
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
 
                           SizedBox(height: 0.8.h),
 
-                          Text(
-                            "₹ ${details.hpamount}",
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "₹ ${details.hpamount}",
+                              style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontSize: 22.sp,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
                             ),
                           ),
 
@@ -598,12 +647,17 @@ class CustomerFullView extends HookConsumerWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _miniItem("Loan No", details.hpl ?? ''),
-                              _miniItem(
-                                "Status",
-                                details.status ?? '',
-                                alignRight: true,
-                                showStatusDot: true,
+                              Flexible(
+                                child: _miniItem(s.loanNo, details.hpl ?? ''),
+                              ),
+                              SizedBox(width: 2.w),
+                              Flexible(
+                                child: _miniItem(
+                                  s.status,
+                                  s.statusLabel(details.status ?? ''),
+                                  alignRight: true,
+                                  showStatusDot: true,
+                                ),
                               ),
                             ],
                           ),
@@ -625,60 +679,61 @@ class CustomerFullView extends HookConsumerWidget {
               SizedBox(height: 3.h),
 
               /// 👤 CUSTOMER INFO
-              _sectionTitle("Customer Info"),
+              _sectionTitle(s.customerInfo),
 
-              _buildCustomerNameCard(details.name ?? ''),
+              _buildCustomerNameCard(details.name ?? '', s.name),
 
               SizedBox(height: 2.h),
 
               /// 📄 LOAN DETAILS
-              _sectionTitle("Loan Info"),
+              _sectionTitle(s.loanInfo),
 
               _infoCard([
                 // _row("Loan No", details.hpl ?? ''),
-                _row("Loan Date", details.hpdate ?? ''),
-                _row("Loan Renewal Date", renewalDate),
-                _row("Loan Amount", "₹ ${details.hpamount}"),
+                _row(s.loanDate, details.hpdate ?? ''),
+                _row(s.loanRenewalDate, renewalDate),
+                _row(s.loanAmount, "₹ ${details.hpamount}"),
                 _row(
-                  "Interest",
+                  s.interest,
                   "${((double.tryParse(details.inter.toString()) ?? 0) * 12).toStringAsFixed(0)} %",
                 ),
-                _row("Valid Period", '${details.mschEdate} Months'),
+                _row(s.validPeriod, '${details.mschEdate} ${s.months}'),
                 _row(
-                  "Interest after Validity",
+                  s.interestAfterValidity,
                   "${((double.tryParse(details.mschInter2.toString()) ?? 0) * 12).toStringAsFixed(0)}%",
                 ),
-                _row("Principal amount", "₹${details.hpamount ?? ''}"),
+                _row(s.principalAmount, "₹${details.hpamount ?? ''}"),
                 _row(
-                  "Remaining Principal Balance",
+                  s.remainingPrincipal,
                   '₹ ${details.hpamount ?? ''}',
                 ),
-                _row("Interest amount / Month", "₹ ${details.interest ?? ''}"),
+                _row(s.interestPerMonth, "₹ ${details.interest ?? ''}"),
                 _row(
-                  "Interest amount / day",
+                  s.interestPerDay,
                   "₹ ${((double.tryParse(details.interest.toString()) ?? 0) / 30).toStringAsFixed(0)}",
                 ),
 
                 _row(
-                  "Remaining Interest Balance",
+                  s.remainingInterest,
                   '₹ ${details.interest ?? ''}',
                   isHighlight: true,
                 ),
                 _row(
-                  "Loan Closure",
+                  s.loanClosure,
                   (hp + interest) > 0 ? "₹ ${hp + interest}" : "₹ 0",
                   isHighlight: true,
                 ),
-                _row("Scheme Name", details.mschName ?? ''),
+                _row(s.schemeName, details.mschName ?? ''),
                 _row(
-                  "Branch Name",
+                  s.branchName,
                   details.mfin == "NACHIYAR GOLD FINANCE"
                       ? "Sankarankovil"
                       : (details.mfin ?? ''),
+                  isLast: true,
                 ),
               ]),
               SizedBox(height: 2.h),
-              _sectionTitle("Attachments"),
+              _sectionTitle(s.attachments),
               Row(
                 children: [
                   _imageCard(details.uimg),
@@ -726,7 +781,7 @@ class CustomerFullView extends HookConsumerWidget {
                               ),
                               child: Center(
                                 child: Text(
-                                  "Closed",
+                                  s.closed,
                                   style: GoogleFonts.hindMadurai(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -757,12 +812,20 @@ class CustomerFullView extends HookConsumerWidget {
                                   ],
                                 ),
                                 child: Center(
-                                  child: Text(
-                                    "Pay Now",
-                                    style: GoogleFonts.hindMadurai(
-                                      color: NachiyarColors.ink,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15.5.sp,
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 3.w,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        s.payNow,
+                                        style: GoogleFonts.hindMadurai(
+                                          color: NachiyarColors.ink,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15.5.sp,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -777,7 +840,7 @@ class CustomerFullView extends HookConsumerWidget {
               /// 🧾 BILL DETAILS / TRANSACTION SUMMARY
               /// 🧾 BILL DETAILS / TRANSACTION SUMMARY
               /// 🧾 TRANSACTION SUMMARY (API Connected)
-              _sectionTitle("Transaction Summary"),
+              _sectionTitle(s.transactionSummary),
 
               Container(
                 height: 25.h,
@@ -815,12 +878,12 @@ class CustomerFullView extends HookConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          Expanded(flex: 2, child: _tableHeader("Date")),
-                          Expanded(flex: 2, child: _tableHeader("Rcpt No")),
-                          Expanded(flex: 2, child: _tableHeader("Prin")),
-                          Expanded(flex: 2, child: _tableHeader("Int")),
-                          Expanded(flex: 2, child: _tableHeader("Fine")),
-                          Expanded(flex: 2, child: _tableHeader("Total")),
+                          Expanded(flex: 2, child: _tableHeader(s.colDate)),
+                          Expanded(flex: 2, child: _tableHeader(s.colRcpt)),
+                          Expanded(flex: 2, child: _tableHeader(s.colPrin)),
+                          Expanded(flex: 2, child: _tableHeader(s.colInt)),
+                          Expanded(flex: 2, child: _tableHeader(s.colFine)),
+                          Expanded(flex: 2, child: _tableHeader(s.colTotal)),
                           // Download button
                           Expanded(
                             flex: 1,
@@ -878,10 +941,10 @@ class CustomerFullView extends HookConsumerWidget {
                           fullviewCntrlr.dueListDetails.isEmpty
                               ? Center(
                                 child: Text(
-                                  "No Transactions Found",
+                                  s.noTransactions,
                                   style: GoogleFonts.hindMadurai(
                                     color: NachiyarColors.inkMuted,
-                                    fontSize: 13.sp,
+                                    fontSize: 13.5.sp,
                                   ),
                                 ),
                               )
@@ -946,7 +1009,7 @@ class CustomerFullView extends HookConsumerWidget {
               SizedBox(height: 3.h),
 
               /// 📊 DUE HISTORY
-              _sectionTitle("Due History"),
+              _sectionTitle(s.dueHistory),
 
               Container(
                 decoration: BoxDecoration(
@@ -974,17 +1037,22 @@ class CustomerFullView extends HookConsumerWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                e.paydate ?? '',
-                                style: GoogleFonts.hindMadurai(
-                                  color: NachiyarColors.ink,
-                                  fontWeight: FontWeight.w500,
+                              Expanded(
+                                child: Text(
+                                  e.paydate ?? '',
+                                  style: GoogleFonts.poppins(
+                                    color: NachiyarColors.ink,
+                                    fontSize: 13.5.sp,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
+                              SizedBox(width: 2.w),
                               Text(
                                 "₹${e.amt}",
-                                style: GoogleFonts.hindMadurai(
+                                style: GoogleFonts.poppins(
                                   color: NachiyarColors.goldText,
+                                  fontSize: 14.sp,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1059,12 +1127,16 @@ class CustomerFullView extends HookConsumerWidget {
             ),
           ),
           SizedBox(width: 2.w),
-          Text(
-            title,
-            style: GoogleFonts.marcellus(
-              color: NachiyarColors.royalDeep,
-              fontSize: 15.5.sp,
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.marcellus(
+                color: NachiyarColors.royalDeep,
+                fontSize: 15.5.sp,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -1092,28 +1164,38 @@ class CustomerFullView extends HookConsumerWidget {
   }
 
   Widget _tableHeader(String text) {
-    return Expanded(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.hindMadurai(
-          color: NachiyarColors.goldCard,
-          fontWeight: FontWeight.bold,
-          fontSize: 13.5.sp,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.hindMadurai(
+            color: NachiyarColors.goldCard,
+            fontWeight: FontWeight.bold,
+            fontSize: 13.sp,
+          ),
         ),
       ),
     );
   }
 
   Widget _tableCell(String text) {
-    return Expanded(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.hindMadurai(
-          color: NachiyarColors.ink,
-          fontSize: 12.5.sp,
-          fontWeight: FontWeight.w500,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            color: NachiyarColors.ink,
+            fontSize: 12.5.sp,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );
@@ -1144,18 +1226,27 @@ class CustomerFullView extends HookConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: GoogleFonts.hindMadurai(
-              color: isHighlight ? Colors.white : NachiyarColors.inkMuted,
-              fontSize: 14.sp,
-              fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
+          Expanded(
+            flex: 6,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.hindMadurai(
+                color: isHighlight ? Colors.white : NachiyarColors.inkMuted,
+                fontSize: 14.sp,
+                fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
+          SizedBox(width: 2.w),
           Flexible(
+            flex: 4,
             child: Text(
               value,
               textAlign: TextAlign.right,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
                 color: isHighlight ? NachiyarColors.goldCard : NachiyarColors.ink,
                 fontSize: 14.sp,
@@ -1168,7 +1259,7 @@ class CustomerFullView extends HookConsumerWidget {
     );
   }
 
-  Widget _buildCustomerNameCard(String customerName) {
+  Widget _buildCustomerNameCard(String customerName, String nameLabel) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -1257,10 +1348,10 @@ class CustomerFullView extends HookConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                "Name",
+                                nameLabel,
                                 style: GoogleFonts.hindMadurai(
                                   color: NachiyarColors.goldText,
-                                  fontSize: 12.sp,
+                                  fontSize: 13.sp,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.4,
                                 ),
@@ -1317,6 +1408,8 @@ class CustomerFullView extends HookConsumerWidget {
       children: [
         Text(
           title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.hindMadurai(
             color: NachiyarColors.onDarkMuted,
             fontSize: 13.5.sp,
@@ -1324,46 +1417,53 @@ class CustomerFullView extends HookConsumerWidget {
           ),
         ),
         SizedBox(height: 0.5.h),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 3.4.w, vertical: 0.55.h),
-          decoration: BoxDecoration(
-            color: NachiyarColors.navyDeep.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(
-              color: NachiyarColors.goldBright.withValues(alpha: 0.65),
-              width: 1.1,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment:
+              alignRight ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 3.4.w, vertical: 0.55.h),
+            decoration: BoxDecoration(
+              color: NachiyarColors.navyDeep.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: NachiyarColors.goldBright.withValues(alpha: 0.65),
+                width: 1.1,
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showStatusDot) ...[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showStatusDot) ...[
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: NachiyarColors.goldBright,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: NachiyarColors.goldBright.withValues(
+                            alpha: 0.8,
+                          ),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: 1.6.w),
+                ],
+                Text(
+                  value,
+                  style: GoogleFonts.poppins(
                     color: NachiyarColors.goldBright,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: NachiyarColors.goldBright.withValues(alpha: 0.8),
-                        blurRadius: 6,
-                      ),
-                    ],
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
                 ),
-                SizedBox(width: 1.6.w),
               ],
-              Text(
-                value,
-                style: GoogleFonts.poppins(
-                  color: NachiyarColors.goldBright,
-                  fontSize: 15.5.sp,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ],
